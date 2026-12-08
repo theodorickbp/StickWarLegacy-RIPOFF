@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perang Stickman</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SCREEN 1: HOME (PERANG STICKMAN — sesuai SS 1) -->
+  <section id="screen-menu" class="screen">
+    <div class="stage-frame home-scene">
+      <!-- Illustrated Sky, Clouds, Grass, Spearton & Archidon -->
+      <svg class="scene-bg" viewBox="0 0 1100 620" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="homeSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2e7dff" />
+            <stop offset="58%" stop-color="#2749cc" />
+            <stop offset="100%" stop-color="#655db8" />
+          </linearGradient>
+          <linearGradient id="homeGrass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c881f" />
+            <stop offset="100%" stop-color="#0b4207" />
+          </linearGradient>
+          <linearGradient id="helmMetal" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#cfd4d9" />
+            <stop offset="38%" stop-color="#757b82" />
+            <stop offset="78%" stop-color="#383b40" />
+            <stop offset="100%" stop-color="#1a1b1e" />
+          </linearGradient>
+          <linearGradient id="plumeRed" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stop-color="#ff2e1f" />
+            <stop offset="55%" stop-color="#cc0e06" />
+            <stop offset="100%" stop-color="#7d0500" />
+          </linearGradient>
+          <linearGradient id="stickBody" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2e2e32" />
+            <stop offset="45%" stop-color="#121214" />
+            <stop offset="100%" stop-color="#050506" />
+          </linearGradient>
+          <linearGradient id="shieldFace" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7e8287" />
+            <stop offset="50%" stop-color="#46484d" />
+            <stop offset="100%" stop-color="#1f2024" />
+          </linearGradient>
+          <linearGradient id="woodBow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#945420" />
+            <stop offset="100%" stop-color="#472308" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="1100" height="620" fill="url(#homeSky)" />
+
+        <!-- Crisp Stylized Clouds -->
+        <path d="M130,72 Q175,34 225,52 Q272,8 340,34 Q405,12 458,52 Q502,42 544,72 Z" fill="#ffffff" opacity="0.95" />
+        <path d="M520,122 Q565,92 615,108 Q655,82 708,108 Q748,98 785,122 Z" fill="#ffffff" opacity="0.88" />
+        <path d="M960,64 Q1018,38 1068,54 Q1095,46 1118,66 L960,66 Z" fill="#ffffff" opacity="0.9" />
+        <path d="M335,248 Q400,214 472,232 Q530,204 605,238 Q655,228 698,252 Z" fill="#ffffff" opacity="0.82" />
+
+        <!-- Distant Hill & Foreground Grass -->
+        <path d="M0,368 Q340,344 740,358 Q940,365 1100,352 L1100,620 L0,620 Z" fill="#1e6a15" />
+        <path d="M0,378 Q520,355 1100,382 L1100,620 L0,620 Z" fill="url(#homeGrass)" />
+
+        <!-- ARCHIDON (Sleek Stickman behind Spearton) -->
+        <g transform="translate(528, 294)">
+          <!-- Quiver with Feathered Arrows -->
+          <g transform="rotate(-25)">
+            <path d="M-158,-8 L-112,-8 L-118,268 Q-135,282 -154,268 Z" fill="#613212" stroke="#090909" stroke-width="6" stroke-linejoin="round" />
+            <rect x="-160" y="-12" width="50" height="16" rx="4" fill="#3f1e08" stroke="#090909" stroke-width="4" />
+            <!-- Arrow Shafts + Fletching -->
+            <g stroke="#090909" stroke-width="3">
+              <line x1="-146" y1="-12" x2="-148" y2="-72" stroke="#4e2a10" stroke-width="5" />
+              <polygon points="-157,-52 -148,-78 -139,-52" fill="#b89332" />
+              <line x1="-134" y1="-12" x2="-134" y2="-84" stroke="#4e2a10" stroke-width="5" />
+              <polygon points="-143,-62 -134,-88 -125,-62" fill="#c9a23a" />
+              <line x1="-122" y1="-12" x2="-119" y2="-74" stroke="#4e2a10" stroke-width="5" />
+              <polygon points="-128,-54 -119,-80 -110,-54" fill="#a8842a" />
+            </g>
+          </g>
+
+          <!-- Curved Wooden Bow & String -->
+          <path d="M86,104 Q212,186 196,345" fill="none" stroke="#090909" stroke-width="18" stroke-linecap="round" />
+          <path d="M86,104 Q212,186 196,345" fill="none" stroke="url(#woodBow)" stroke-width="10" stroke-linecap="round" />
+          <line x1="88" y1="110" x2="190" y2="342" stroke="#111" stroke-width="3" opacity="0.75" />
+
+          <!-- Sleek Stickman Torso -->
+          <path d="M-36,72 Q-52,190 -56,345 L-6,345 Q-10,205 6,96 Z" fill="url(#stickBody)" stroke="#050505" stroke-width="7" stroke-linejoin="round" />
+
+          <!-- Tapered Stickman Arm drawing bow -->
+          <path d="M-14,96 Q68,144 176,222 Q186,232 172,248 Q160,256 146,246 L-28,130 Z" fill="url(#stickBody)" stroke="#050505" stroke-width="7" stroke-linejoin="round" />
+          <circle cx="172" cy="234" r="16" fill="#121214" stroke="#050505" stroke-width="5" />
+
+          <!-- Barbed Arrow -->
+          <line x1="-4" y1="132" x2="268" y2="262" stroke="#090909" stroke-width="6" stroke-linecap="round" />
+          <polygon points="252,244 292,274 244,264 256,256" fill="#090909" />
+
+          <!-- Sleek Stickman Head -->
+          <circle cx="4" cy="-4" r="76" fill="url(#stickBody)" stroke="#050505" stroke-width="7" />
+          <ellipse cx="-18" cy="-32" rx="26" ry="14" fill="#ffffff" opacity="0.08" transform="rotate(-22 -18 -32)" />
+          <!-- Sharp Fierce White Eyes -->
+          <path d="M-2,16 Q22,29 38,32 Q16,42 -4,26 Z" fill="#ffffff" stroke="#050505" stroke-width="2.5" />
+          <path d="M52,24 Q68,16 76,6 Q72,26 52,31 Z" fill="#ffffff" stroke="#050505" stroke-width="2.5" />
+        </g>
+
+        <!-- SPEARTON (Sleek Heroic Stickman Foreground Left) -->
+        <g transform="translate(222, 286)">
+          <!-- Long Metallic Spear -->
+          <line x1="-164" y1="-142" x2="-134" y2="345" stroke="#050505" stroke-width="18" stroke-linecap="round" />
+          <line x1="-164" y1="-142" x2="-134" y2="345" stroke="#595d63" stroke-width="9" stroke-linecap="round" />
+          <polygon points="-167,-252 -192,-130 -164,-146 -138,-130" fill="url(#helmMetal)" stroke="#050505" stroke-width="6" stroke-linejoin="round" />
+          <line x1="-167" y1="-242" x2="-164" y2="-148" stroke="#e6ebf0" stroke-width="2.5" opacity="0.6" />
+
+          <!-- Sleek Stickman Torso -->
+          <path d="M-22,102 Q-30,210 -22,345 L32,345 Q26,215 28,108 Z" fill="url(#stickBody)" stroke="#050505" stroke-width="7" stroke-linejoin="round" />
+
+          <!-- Bent Stickman Spear Arm with Shoulder, Elbow & Hand Grip -->
+          <path d="M-20,114 Q-78,176 -108,162 Q-132,148 -150,58" fill="none" stroke="#050505" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-20,114 Q-78,176 -108,162 Q-132,148 -150,58" fill="none" stroke="url(#stickBody)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Hand gripping spear -->
+          <ellipse cx="-152" cy="54" rx="18" ry="22" fill="#151518" stroke="#050505" stroke-width="6" transform="rotate(-8 -152 54)" />
+
+          <!-- Layered Feathered Red Spartan Plume -->
+          <path d="M-126,-26 Q-124,-145 -18,-168 Q78,-172 114,-60 Q88,-74 68,-64 Q18,-118 -72,-52 Q-102,-42 -126,-26 Z" fill="url(#plumeRed)" stroke="#050505" stroke-width="6.5" stroke-linejoin="round" />
+          <!-- Plume feather detail lines -->
+          <path d="M-92,-56 Q-62,-124 -12,-142 M-54,-78 Q-12,-136 42,-132 M-10,-94 Q42,-124 84,-86" fill="none" stroke="#630400" stroke-width="4" stroke-linecap="round" opacity="0.75" />
+
+          <!-- Sleek Corinthian Spartan Helmet (3/4 heroic angle) -->
+          <path d="M-72,-32 Q-66,-122 10,-122 Q82,-120 92,-38 L98,30 Q94,54 64,88 L40,104 L26,46 L14,46 L2,104 L-24,92 Q-66,64 -76,22 Z" fill="url(#helmMetal)" stroke="#050505" stroke-width="6.5" stroke-linejoin="round" />
+          <!-- Metallic Helmet Specular Highlight -->
+          <path d="M-48,-52 Q-26,-102 28,-98 Q56,-94 68,-58 Q26,-82 -48,-52 Z" fill="#ffffff" opacity="0.24" />
+          <!-- Helmet Shadow & Nose Guard -->
+          <path d="M8,-34 L18,-34 L24,44 L12,50 L4,44 Z" fill="#2a2d32" stroke="#050505" stroke-width="3" />
+          <!-- Narrow Fierce Glowing Eyes -->
+          <path d="M-44,-14 Q-16,-2 2,3 Q-20,16 -46,2 Z" fill="#ffffff" stroke="#050505" stroke-width="3" />
+          <path d="M34,3 Q56,-4 76,-16 Q68,8 34,15 Z" fill="#ffffff" stroke="#050505" stroke-width="3" />
+
+          <!-- Sleek Angled Spartan Shield -->
+          <g transform="translate(148, 256) rotate(-7)">
+            <ellipse cx="0" cy="0" rx="86" ry="198" fill="#d9140c" stroke="#050505" stroke-width="7" />
+            <ellipse cx="10" cy="0" rx="74" ry="186" fill="url(#shieldFace)" stroke="#050505" stroke-width="6" />
+            <path d="M-36,92 L12,-58 L56,92" fill="none" stroke="#1b1c1f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-22,-115 Q16,-142 52,-104" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.22" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- Right Side Logo + 2 Buttons (PLAY & UPGRADE only, zero bottom icons) -->
+      <div class="home-overlay">
+        <div class="logo-wrap">
+          <div class="logo-main">
+            <span>PERANG</span>
+            <span class="logo-stick-row">
+              STICK<span class="logo-spear-i">🛡️</span>MAN
+            </span>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btn-home-play" class="glossy-btn btn-red">PLAY</button>
+          <button id="btn-home-upgrade" class="glossy-btn btn-blue">UPGRADE</button>
+        </div>
+      </div>
+
+      <!-- Mode Picker Modal when PLAY is clicked -->
+      <div id="play-mode-modal" class="overlay hidden">
+        <div class="wood-modal">
+          <div class="wood-modal-title">PILIH MODE PERMAINAN</div>
+          <div class="mode-choices">
+            <button id="mode-campaign" class="glossy-btn btn-red mode-btn">
+              <span class="mb-title">CAMPAIGN</span>
+              <span class="mb-sub">Taklukkan Peta Inamorta (8 Wilayah)</span>
+            </button>
+            <button id="mode-tournament" class="glossy-btn btn-blue mode-btn">
+              <span class="mb-title">TOURNAMENT</span>
+              <span class="mb-sub">Turnamen Gugur 3 Babak Perebutan Mahkota</span>
+            </button>
+            <button id="mode-dayz" class="glossy-btn btn-green mode-btn">
+              <span class="mb-title">DAY-Z (ZOMBIE)</span>
+              <span class="mb-sub" id="mode-dayz-sub">Bertahan dari Gelombang Zombie Tiap Malam</span>
+            </button>
+            <button id="mode-lan" class="glossy-btn btn-navy mode-btn">
+              <span class="mb-title">MULTIPLAYER LAN</span>
+              <span class="mb-sub">1v1 PvP Wi-Fi Lokal (Order vs Chaos)</span>
+            </button>
+          </div>
+          <button id="btn-close-mode" class="wood-small-btn">TUTUP</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: ARMORY / UPGRADE (sesuai SS 2 — tanpa Shop & Skins) -->
+  <section id="screen-armory" class="screen hidden">
+    <div class="stage-frame armory-scene">
+      <!-- Illustrated Armory Camp SVG -->
+      <svg class="scene-bg" viewBox="0 0 1100 540" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="armSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8bb8f8" />
+            <stop offset="100%" stop-color="#b8d5fb" />
+          </linearGradient>
+        </defs>
+        <rect width="1100" height="540" fill="url(#armSky)" />
+
+        <!-- Background Rolling Hills -->
+        <path d="M0,315 Q350,210 720,255 Q950,275 1100,320 L1100,540 L0,540 Z" fill="#17b54a" />
+        <path d="M0,390 Q280,355 560,365 Q860,320 1100,375 L1100,540 L0,540 Z" fill="#1ef01a" />
+
+        <!-- Medieval Tents -->
+        <g fill="#5b6d5a" stroke="#2c3a2c" stroke-width="3">
+          <polygon points="95,295 140,210 185,295" />
+          <polygon points="128,295 140,248 152,295" fill="#ffd54f" stroke="none" />
+          <polygon points="185,280 230,195 275,280" />
+          <polygon points="218,280 230,234 242,280" fill="#ffd54f" stroke="none" />
+          <polygon points="550,245 595,155 645,245" />
+          <polygon points="582,245 595,195 608,245" fill="#ffd54f" stroke="none" />
+        </g>
+
+        <!-- Center Armory Tent -->
+        <g transform="translate(495, 225)">
+          <line x1="0" y1="-118" x2="0" y2="-75" stroke="#5d4037" stroke-width="5" />
+          <polygon points="0,-116 -36,-102 0,-88" fill="#ef6c00" stroke="#3e2723" stroke-width="2" />
+          <path d="M-112,75 Q-68,-10 0,-88 Q68,-10 112,75 Z" fill="#3a6375" stroke="#1e2d34" stroke-width="4" />
+          <path d="M-50,75 L-42,-10 L42,-10 L50,75 Z" fill="#e67e22" stroke="#1e2d34" stroke-width="3" />
+          <rect x="-32" y="-2" width="64" height="77" fill="#5d3210" />
+          <ellipse cx="0" cy="72" rx="46" ry="14" fill="#ffb74d" opacity="0.45" />
+        </g>
+
+        <!-- ORDER STATUE (Left) -->
+        <g transform="translate(325, 295)">
+          <ellipse cx="0" cy="40" rx="68" ry="26" fill="#7d878c" stroke="#37474f" stroke-width="3" />
+          <line x1="-22" y1="28" x2="-4" y2="-45" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
+          <line x1="22" y1="28" x2="4" y2="-45" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
+          <line x1="0" y1="-45" x2="0" y2="-122" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
+          <line x1="0" y1="-108" x2="72" y2="-112" stroke="#8c969c" stroke-width="14" stroke-linecap="round" />
+          <circle cx="0" cy="-142" r="22" fill="#9ea7ad" />
+          <polygon points="-22,-158 -15,-185 -2,-165 10,-186 22,-158" fill="#ffb300" stroke="#8d5800" stroke-width="2" />
+        </g>
+
+        <!-- Castle Archidon sitting below Statue -->
+        <g transform="translate(272, 345)">
+          <circle cx="0" cy="-22" r="10" fill="#111" />
+          <line x1="0" y1="-12" x2="-6" y2="14" stroke="#111" stroke-width="7" stroke-linecap="round" />
+          <line x1="-6" y1="14" x2="-26" y2="34" stroke="#111" stroke-width="6" stroke-linecap="round" />
+          <line x1="-6" y1="14" x2="14" y2="32" stroke="#111" stroke-width="6" stroke-linecap="round" />
+          <path d="M-24,-10 Q-48,12 -32,36" fill="none" stroke="#5d3210" stroke-width="4" />
+        </g>
+
+        <!-- 6 STICKMAN UNITS ON STONE PEDESTALS -->
+        <!-- 1. Miner -->
+        <g transform="translate(310, 465)">
+          <ellipse cx="-26" cy="-18" rx="34" ry="22" fill="#6d767a" stroke="#37474f" stroke-width="3" />
+          <ellipse cx="0" cy="14" rx="46" ry="14" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <circle cx="0" cy="-64" r="11" fill="#111" />
+          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
+          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="-18" y1="-55" x2="22" y2="-35" stroke="#cfd8dc" stroke-width="4" />
+        </g>
+
+        <!-- 2. Swordwrath -->
+        <g transform="translate(410, 465)">
+          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <circle cx="0" cy="-64" r="11" fill="#111" />
+          <path d="M-12,-66 Q0,-80 12,-66 Z" fill="#c62828" />
+          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
+          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="6" y1="-34" x2="46" y2="-62" stroke="#ffd54f" stroke-width="6" stroke-linecap="round" />
+        </g>
+
+        <!-- 3. Archidon -->
+        <g transform="translate(495, 465)">
+          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <circle cx="0" cy="-64" r="11" fill="#111" />
+          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
+          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
+          <path d="M8,-68 Q34,-45 14,-18" fill="none" stroke="#4e342e" stroke-width="4" />
+          <line x1="8" y1="-68" x2="14" y2="-18" stroke="#222" stroke-width="1.5" />
+        </g>
+
+        <!-- 4. Spearton -->
+        <g transform="translate(592, 465)">
+          <ellipse cx="0" cy="14" rx="40" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <circle cx="0" cy="-68" r="12" fill="#9e8746" />
+          <path d="M-16,-72 Q0,-96 18,-72 Z" fill="#c62828" />
+          <line x1="0" y1="-56" x2="0" y2="-22" stroke="#111" stroke-width="8" />
+          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
+          <ellipse cx="0" cy="-35" rx="22" ry="28" fill="#7c4717" stroke="#3e2723" stroke-width="3" />
+          <line x1="28" y1="-112" x2="28" y2="12" stroke="#5d4037" stroke-width="4" />
+          <polygon points="28,-126 22,-108 34,-108" fill="#cfd8dc" />
+        </g>
+
+        <!-- 5. Magikill -->
+        <g transform="translate(692, 465)">
+          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <circle cx="0" cy="-64" r="11" fill="#111" />
+          <polygon points="-16,-68 0,-102 16,-68" fill="#1b1b1b" />
+          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
+          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
+          <line x1="16" y1="-84" x2="16" y2="8" stroke="#3e2723" stroke-width="4" />
+          <circle cx="16" cy="-86" r="5" fill="#ce93d8" />
+        </g>
+
+        <!-- 6. Giant -->
+        <g transform="translate(795, 465)">
+          <circle cx="-38" cy="-125" r="22" fill="#0d0d0d" />
+          <line x1="-22" y1="-106" x2="10" y2="-45" stroke="#0d0d0d" stroke-width="18" stroke-linecap="round" />
+          <line x1="10" y1="-45" x2="-16" y2="14" stroke="#0d0d0d" stroke-width="15" stroke-linecap="round" />
+          <line x1="10" y1="-45" x2="36" y2="14" stroke="#0d0d0d" stroke-width="15" stroke-linecap="round" />
+          <line x1="-14" y1="-102" x2="42" y2="-142" stroke="#0d0d0d" stroke-width="18" stroke-linecap="round" />
+          <!-- Studs on club -->
+          <circle cx="28" cy="-136" r="3" fill="#fff" />
+          <circle cx="38" cy="-146" r="3" fill="#fff" />
+          <circle cx="46" cy="-134" r="3" fill="#fff" />
+        </g>
+      </svg>
+
+      <!-- Top-Left Wooden Sign: ARMORY -->
+      <div class="wood-sign armory-title-sign">ARMORY</div>
+
+      <!-- Top-Right Wooden Upgrade Panel (READY + Description + UPGRADE only, no Shop/Skins) -->
+      <div class="armory-wood-panel">
+        <div class="wood-top-bar">
+          <div class="point-counter">
+            <span class="green-arrow">⬆</span>
+            <span class="point-box" id="armory-points">2</span>
+          </div>
+          <button id="btn-armory-ready" class="glossy-btn btn-red btn-ready">READY</button>
+        </div>
+
+        <div class="wood-desc-box">
+          <div class="upgrade-info-header">
+            <h3 id="armory-sel-name">Giant Growth</h3>
+            <span id="armory-sel-level" class="lvl-pill">Level 0/3</span>
+          </div>
+          <p id="armory-sel-desc">+30% Giant health &amp; +20% damage gada per upgrade.</p>
+        </div>
+
+        <div class="wood-bottom-bar">
+          <button id="btn-armory-upgrade" class="glossy-btn btn-green btn-do-upgrade">UPGRADE</button>
+        </div>
+      </div>
+
+      <!-- 14 Interactive Upgrade Slot Boxes -->
+      <div id="armory-slots-layer" class="armory-slots-layer"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: CAMPAIGN MAP (sesuai SS 3) -->
+  <section id="screen-campaign" class="screen hidden">
+    <div class="stage-frame campaign-map-scene">
+      <!-- Illustrated Inamorta Map SVG -->
+      <svg class="scene-bg" viewBox="0 0 1100 620" preserveAspectRatio="none">
+        <!-- Ocean & Clouds -->
+        <rect width="1100" height="620" fill="#a9cef4" />
+        <path d="M0,0 L120,0 Q150,95 95,180 Q155,250 115,345 Q170,455 110,620 L0,620 Z" fill="#ffffff" />
+        <path d="M970,0 L1100,0 L1100,620 L760,620 Q805,530 855,465 Q955,390 990,260 Q950,120 970,0 Z" fill="#ffffff" />
+
+        <!-- Desert (Top Left) -->
+        <path d="M125,0 L465,0 L435,145 L350,230 L215,190 L135,115 Z" fill="#f5d29c" stroke="#5b4d37" stroke-width="3" />
+        <!-- Ice Hills (Top Center) -->
+        <path d="M465,0 L595,0 L585,155 L485,165 L435,145 Z" fill="#e1ecf7" stroke="#5b4d37" stroke-width="3" />
+        <!-- No Man's Land -->
+        <path d="M435,145 L585,155 L610,205 L530,260 L350,230 Z" fill="#b3ae91" stroke="#5b4d37" stroke-width="3" />
+        <!-- Westwind -->
+        <path d="M215,190 L350,230 L500,265 L470,425 L355,385 L220,320 L165,280 Z" fill="#bfb79a" stroke="#5b4d37" stroke-width="3" />
+        <!-- Archidons -->
+        <path d="M625,75 L790,100 L895,195 L965,255 L930,305 L820,250 L625,135 Z" fill="#a8a082" stroke="#5b4d37" stroke-width="3" />
+        <!-- Swordwrath -->
+        <path d="M625,135 L820,250 L870,340 L760,365 L600,245 Z" fill="#b8b090" stroke="#5b4d37" stroke-width="3" />
+        <!-- Speartons (Green) -->
+        <path d="M655,275 L790,340 L760,430 L585,430 Z" fill="#92b956" stroke="#5b4d37" stroke-width="3" />
+        <!-- Magikill -->
+        <path d="M500,265 L600,245 L655,275 L585,430 L470,425 Z" fill="#bfb799" stroke="#5b4d37" stroke-width="3" />
+        <!-- Pertland -->
+        <path d="M470,425 L760,430 L740,560 L640,590 L510,510 Z" fill="#b0a888" stroke="#5b4d37" stroke-width="3" />
+
+        <!-- Rivers -->
+        <path d="M615,115 Q685,180 745,220 Q795,260 765,335 Q815,355 865,335" fill="none" stroke="#9bc6ee" stroke-width="10" stroke-linecap="round" />
+
+        <!-- Dynamic Dotted Campaign Path (muncul bertahap saat stage selesai) -->
+        <g id="map-paths-layer"></g>
+
+        <!-- Territory Labels -->
+        <g font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="18" fill="#1e1810">
+          <text x="305" y="75">Desert</text>
+          <text x="488" y="95">Ice Hills</text>
+          <text x="425" y="176" font-size="15">No Man's</text>
+          <text x="442" y="194" font-size="15">Land</text>
+          <text x="308" y="284">Westwind</text>
+          <text x="705" y="146">Archidons</text>
+          <text x="638" y="226">Swordwrath</text>
+          <text x="650" y="335">Speartons</text>
+          <text x="502" y="346">Magikill</text>
+          <text x="622" y="512">Pertland</text>
+          <text x="888" y="275" font-size="16">Order</text>
+        </g>
+      </svg>
+
+      <!-- Top-Left: MAIN MENU wood sign -->
+      <div class="wood-sign map-top-left">
+        <button id="btn-map-main-menu" class="glossy-btn btn-navy btn-sm">MAIN MENU</button>
+      </div>
+
+      <!-- Top-Right: Gems & Clickable Upgrade Points wood sign -->
+      <div class="wood-sign map-top-right">
+        <div class="map-res-item" title="Permata (Gems) yang dimiliki">
+          <span class="gem-icon">💎</span>
+          <span class="point-box" id="map-gems">250</span>
+        </div>
+        <button id="btn-map-upgrade" class="map-res-item map-upgrade-trigger" title="Klik untuk membuka halaman Upgrade">
+          <span class="green-arrow">⬆</span>
+          <span class="point-box" id="map-points">2</span>
+        </button>
+      </div>
+
+      <!-- Interactive Stage Nodes + Crown Flag -->
+      <div id="map-nodes-layer" class="map-nodes-layer"></div>
+
+      <!-- Bottom-Left Selected Stage Info -->
+      <div class="map-stage-info">
+        <div class="msi-title" id="map-stage-name">Stage 1: Order Outpost</div>
+        <div class="msi-desc" id="map-stage-desc">Musuh: Rebel Ambush</div>
+      </div>
+
+      <!-- Bottom-Right PLAY Button -->
+      <div class="map-bottom-right">
+        <button id="btn-map-play" class="glossy-btn btn-red btn-map-play">PLAY</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: TOURNAMENT BRACKET -->
+  <section id="screen-tournament" class="screen hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🏆 Turnamen Inamorta</h2>
+        <div class="hud-group">
+          <span class="res-pill">👑 Mahkota Juara: <span id="tourn-crowns">0</span></span>
+          <span class="res-pill">💎 Gems: <span id="tourn-gems">250</span></span>
+          <button id="btn-tourn-upgrade" class="btn-secondary">⬆️ Upgrade</button>
+          <button class="btn-secondary btn-back-menu">← Main Menu</button>
+        </div>
+      </div>
+
+      <div id="tournament-bracket" class="tournament-grid"></div>
+
+      <div class="tournament-footer">
+        <button id="btn-tourn-play" class="glossy-btn btn-red">MULAI PERTANDINGAN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4B: MULTIPLAYER LOCAL LAN LOBBY -->
+  <section id="screen-lan" class="screen hidden">
+    <div class="panel lan-panel">
+      <div class="panel-header">
+        <h2>🌐 Multiplayer Local LAN (1v1 PvP)</h2>
+        <button id="btn-lan-back" class="btn-secondary">← Main Menu</button>
+      </div>
+
+      <div class="lan-status-box" id="lan-status">Menunggu koneksi server LAN...</div>
+
+      <div class="lan-grid">
+        <div class="lan-card">
+          <h3>👑 Buat Room (Host — Order)</h3>
+          <p>Kamu bermain di sisi Kiri (Order) dan menjadi server pertandingan.</p>
+          <button id="btn-lan-host" class="glossy-btn btn-red btn-sm">BUAT ROOM LAN</button>
+          <div id="lan-room-box" class="lan-room-box hidden">
+            <span>KODE ROOM:</span>
+            <strong id="lan-room-code-display">----</strong>
+          </div>
+          <button id="btn-lan-start" class="glossy-btn btn-green btn-sm hidden">MULAI PERTEMPURAN!</button>
+        </div>
+
+        <div class="lan-card">
+          <h3>🔥 Gabung Room (Guest — Chaos)</h3>
+          <p>Masukkan 4 huruf Kode Room dari laptop/HP Host di Wi-Fi yang sama.</p>
+          <input id="input-lan-code" class="lan-input" maxlength="4" placeholder="KODE (cth: AB12)" />
+          <button id="btn-lan-join" class="glossy-btn btn-blue btn-sm">GABUNG ROOM</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: GAMEPLAY (FULL-BLEED + FLOATING WOODEN HUD SESUAI SS) -->
+  <section id="screen-game" class="screen hidden">
+    <div class="game-wrapper">
+      <div class="canvas-container">
+        <canvas id="game-canvas" width="1100" height="560"></canvas>
+
+        <!-- TOP-LEFT WOODEN BAR: Circular Golden Unit Buttons -->
+        <div class="hud-top-left-wood">
+          <div id="unit-train-bar" class="circle-unit-bar"></div>
+        </div>
+
+        <!-- BELOW TOP-LEFT: Spell Lightning Button + Expandable Spell Tray + AI Phase -->
+        <div class="hud-left-sub">
+          <button id="btn-spell-toggle" class="spell-toggle-btn" title="Buka/Tutup Spell">⚡</button>
+          <div id="spell-bar" class="circle-spell-tray hidden"></div>
+          <div id="hud-phase-badge" class="phase-pill">AI: Pembukaan</div>
+        </div>
+
+        <!-- TOP-RIGHT: Gold & Pop Wood Strip + Curved Quarter-Circle Stance Wheel -->
+        <div class="hud-top-right-wrap">
+          <div class="hud-res-wood">
+            <div class="hud-res-row"><span class="res-ic">🪙</span><span id="hud-gold">500</span></div>
+            <div class="hud-res-row"><span class="res-ic">👥</span><span id="hud-pop">2/50</span></div>
+          </div>
+
+          <div class="hud-stance-wheel">
+            <button id="btn-pause" class="wheel-pause-btn" title="Pause">⏸</button>
+            <button id="btn-mute" class="wheel-mute-btn" title="Suara">🔊</button>
+            <button id="stance-garrison" class="wheel-stance-btn pos-garrison" title="Garrison (1)">🏰</button>
+            <button id="stance-defend" class="wheel-stance-btn pos-defend active" title="Defend (2)">🛡️</button>
+            <button id="stance-attack" class="wheel-stance-btn pos-attack" title="Attack (3)">⚔️</button>
+          </div>
+        </div>
+
+        <!-- TOAST NOTIFICATION -->
+        <div id="game-toast" class="game-toast hidden"></div>
+
+        <!-- BOTTOM FLOATING TRANSLUCENT UNIT CONTROLS (muncul saat kontrol unit) -->
+        <div id="floating-unit-controls" class="floating-unit-controls hidden">
+          <div class="v-left-pad">
+            <div id="v-joystick" class="v-joystick">
+              <div id="v-knob" class="v-knob"></div>
+            </div>
+          </div>
+
+          <div class="v-center-pill">
+            <strong id="control-unit-name">Unit</strong>
+            <button id="btn-release-unit">Lepas (Q)</button>
+          </div>
+
+          <div class="v-right-actions">
+            <button id="v-btn-special" class="v-action-btn" title="Jurus Spesial (E)">SPECIAL</button>
+            <button id="v-btn-block" class="v-action-btn" title="Blokir (Shift)">🛡️</button>
+            <button id="v-btn-attack" class="v-action-btn" title="Serang (Spasi)">💥</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="wood-modal">
+          <div class="wood-modal-title">⏸️ PERMAINAN DIJEDA</div>
+          <div class="modal-actions">
+            <button id="btn-resume" class="glossy-btn btn-green btn-sm">LANJUT</button>
+            <button id="btn-quit-match" class="glossy-btn btn-red btn-sm">KELUAR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT OVERLAY -->
+      <div id="result-overlay" class="overlay hidden">
+        <div class="wood-modal">
+          <h2 id="result-title" class="wood-modal-title">🏆 KEMENANGAN!</h2>
+          <div id="result-stats" class="result-stats"></div>
+          <div class="modal-actions">
+            <button id="btn-result-retry" class="glossy-btn btn-green btn-sm">MAIN LAGI</button>
+            <button id="btn-result-next" class="glossy-btn btn-red btn-sm">LANJUT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/lan.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
