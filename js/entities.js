@@ -1,10 +1,10 @@
 let NEXT_ENTITY_ID = 1;
 
 class GoldMine {
-  constructor(x, team) {
+  constructor(x, team, yOffset = 10) {
     this.id = NEXT_ENTITY_ID++;
     this.x = x;
-    this.y = GROUND_Y;
+    this.y = GROUND_Y + yOffset;
     this.team = team;
     this.gold = 99999;
     this.pulse = 0;
@@ -12,15 +12,18 @@ class GoldMine {
 }
 
 class Statue {
-  constructor(team, x, maxHp, upgradeLevel = 0) {
+  constructor(team, x, maxHp, upgradeLevel = 0, crownLevel = 0, hpLevel = 0) {
     this.team = team;
     this.x = x;
     this.y = GROUND_Y;
     this.maxHp = maxHp;
     this.hp = maxHp;
     this.upgradeLevel = upgradeLevel;
+    this.crownLevel = crownLevel;
+    this.hpLevel = hpLevel;
     this.hitFlash = 0;
     this.castleFireTimer = 0;
+    this.castleShootAnim = 0;
     this.reinforcementTriggered = false;
   }
 
@@ -33,7 +36,7 @@ class Statue {
 }
 
 class Projectile {
-  constructor({ x, y, vx, vy, damage, team, type, ownerId, splash = 0, stun = 0, isHeadshotEligible = true }) {
+  constructor({ x, y, vx, vy, damage, team, type, ownerId, splash = 0, stun = 0, isHeadshotEligible = true, groundY = null, isCastleArrow = false, trailColor = null }) {
     this.x = x;
     this.y = y;
     this.vx = vx;
@@ -45,6 +48,10 @@ class Projectile {
     this.splash = splash;
     this.stun = stun;
     this.isHeadshotEligible = isHeadshotEligible;
+    this.groundY = groundY !== null ? groundY : (GROUND_Y + Math.random() * 38 - 4);
+    this.isCastleArrow = isCastleArrow;
+    this.trailColor = trailColor;
+    this.trail = [{ x, y }];
     this.dead = false;
     this.stuck = false;
     this.stuckTimer = 0;
@@ -64,8 +71,13 @@ class Projectile {
     this.y += this.vy * dt;
     this.angle = Math.atan2(this.vy, this.vx);
 
-    if (this.y >= GROUND_Y) {
-      this.y = GROUND_Y;
+    this.trail.push({ x: this.x, y: this.y });
+    const maxTrail = this.isCastleArrow ? 12 : 9;
+    if (this.trail.length > maxTrail) this.trail.shift();
+
+    if (this.y >= this.groundY) {
+      this.y = this.groundY;
+      this.trail = [];
       if (this.type === 'magic') {
         this.explode(game);
         this.dead = true;
@@ -152,7 +164,9 @@ class Unit {
     this.type = type;
     this.team = team;
     this.x = x;
-    this.y = GROUND_Y;
+    // 2.5D depth lane on the battlefield grass (back: GROUND_Y - 10, front: GROUND_Y + 46)
+    this.depthOffset = options.depthOffset !== undefined ? options.depthOffset : (-6 + Math.random() * 48);
+    this.y = GROUND_Y + this.depthOffset;
     this.vx = 0;
     this.dir = team === 'player' ? 1 : -1;
     this.dead = false;
@@ -166,6 +180,7 @@ class Unit {
     let speedMult = 1;
     let atkSpeedMult = 1;
 
+    this.upg = { ...upgrades };
     this.shieldUpgrade = upgrades.spear_shield || 0;
     this.staffUpgrade = upgrades.magikill_staff || 0;
     this.maxMinions = UNIT_DEFS.magikill.maxMinions + (upgrades.magikill_hat || 0);
@@ -183,7 +198,7 @@ class Unit {
       dmgMult += this.upgradeLevel * 0.20;
       rangeMult += this.upgradeLevel * 0.12;
     } else if (type === 'spearton') {
-      this.upgradeLevel = Math.max(upgrades.spear_helmet || 0, upgrades.spear_weapon || 0);
+      this.upgradeLevel = Math.max(upgrades.spear_helmet || 0, upgrades.spear_weapon || 0, upgrades.spear_shield || 0);
       hpMult += (upgrades.spear_helmet || 0) * 0.22;
       dmgMult += (upgrades.spear_weapon || 0) * 0.20;
     } else if (type === 'magikill') {
@@ -216,7 +231,7 @@ class Unit {
     this.range = Math.round(def.range * rangeMult);
     this.attackSpeed = def.attackSpeed / atkSpeedMult;
     this.speed = def.speed * speedMult;
-    this.height = def.height;
+    this.height = type === 'giant' ? Math.round(def.height * (1 + (upgrades.giant_growth || 0) * 0.06)) : def.height;
     this.pop = def.pop;
 
     // Miner specific
@@ -225,6 +240,7 @@ class Unit {
     this.carryingGold = 0;
     this.mineProgress = 0;
     this.assignedMine = null;
+    this.mineSlot = 0;
 
     // Combat & Animation states
     this.attackCooldown = 0;
@@ -257,6 +273,9 @@ class Unit {
       } else if (this.shieldUpgrade > 0) {
         finalDmg *= (1 - this.shieldUpgrade * 0.05);
       }
+    } else if (this.type === 'swordwrath' && this.blocking) {
+      // Authentic Stick War rule: Swordwrath can block while controlled
+      finalDmg *= info.ranged ? 0.55 : 0.45;
     }
 
     this.hp -= finalDmg;
@@ -273,9 +292,15 @@ class Unit {
     if (this.hp <= 0) {
       this.hp = 0;
       this.dead = true;
+      this.assignedMine = null;
       game.spawnParticles(this.x, this.y - this.height * 0.5, '#b71c1c', 12);
       if (game.controlledUnit === this) {
         game.controlledUnit = null;
+        game.virtualMoveX = 0;
+        game.virtualMoveY = 0;
+        game.virtualAttack = false;
+        game.virtualBlock = false;
+        if (game.ui) game.ui.updateControlHint(null);
       }
       if (this.team === 'enemy') {
         game.stats.kills++;
@@ -356,6 +381,10 @@ class Unit {
       } else {
         this.garrisoned = true;
         this.state = 'garrison';
+        // Regenerate 10% max HP per second while inside base until full HP
+        if (this.hp < this.maxHp) {
+          this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.10 * dt);
+        }
       }
       return;
     } else {
@@ -387,73 +416,149 @@ class Unit {
   summonMinion(game) {
     const spawnX = this.x + this.dir * 26;
     const upgrades = this.team === 'player' ? SaveSystem.data.upgrades : {};
-    const m = new Unit('minion', this.team, spawnX, upgrades, { ownerMagikillId: this.id });
+    const depthOffset = Math.max(-8, Math.min(44, (this.y - GROUND_Y) + (Math.random() - 0.5) * 24));
+    const m = new Unit('minion', this.team, spawnX, upgrades, { ownerMagikillId: this.id, depthOffset });
     game.units.push(m);
-    game.spawnParticles(spawnX, GROUND_Y - 20, '#ab47bc', 12);
+    game.spawnParticles(spawnX, m.y - 20, '#ab47bc', 12);
     SFX.magic();
   }
 
   updateControlled(dt, game) {
     const keys = game.keys;
     const spd = this.getEffectiveSpeed(game);
-    let moving = false;
-
-    if (keys['KeyA'] || keys['ArrowLeft']) {
-      this.x -= spd * dt;
-      this.dir = -1;
-      moving = true;
+    // Authentic Stick War: Legacy user-control passive regeneration (+10 HP/sec)
+    if (this.hp < this.maxHp) {
+      this.hp = Math.min(this.maxHp, this.hp + 10 * dt);
     }
-    if (keys['KeyD'] || keys['ArrowRight']) {
-      this.x += spd * dt;
-      this.dir = 1;
-      moving = true;
-    }
-    this.x = Math.max(60, Math.min(WORLD_WIDTH - 60, this.x));
 
+    // Combine Keyboard (WASD / Arrows) + Virtual 2D Joystick cleanly
+    let mx = 0;
+    let my = 0;
+    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+    if (Math.abs(game.virtualMoveX || 0) > 0.05) mx += game.virtualMoveX;
+    if (Math.abs(game.virtualMoveY || 0) > 0.05) my += game.virtualMoveY;
+
+    const mag = Math.hypot(mx, my);
+    if (mag > 1) {
+      mx /= mag;
+      my /= mag;
+    }
+
+    const moving = mag > 0.08;
     if (moving) {
-      this.walkCycle += dt * (spd * 0.085);
+      this.x += mx * spd * dt;
+      this.y += my * spd * 0.48 * dt;
+      if (Math.abs(mx) > 0.12) this.dir = mx > 0 ? 1 : -1;
+      this.walkCycle += dt * (spd * Math.min(1, mag) * 0.085);
       this.state = 'move';
-    } else {
+    } else if (this.attackAnim <= 0) {
       this.state = 'idle';
     }
 
-    this.blocking = !!(keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyK']);
+    this.x = Math.max(60, Math.min(WORLD_WIDTH - 60, this.x));
+    this.y = Math.max(GROUND_Y - 10, Math.min(GROUND_Y + 46, this.y));
 
-    // Manual Attack / Mine
-    if ((keys['Space'] || keys['KeyJ']) && this.attackCooldown <= 0) {
-      if (this.type === 'miner') {
-        const mine = game.mines.find(m => Math.abs(m.x - this.x) < 62);
-        if (mine && this.carryingGold < this.goldCap) {
-          this.carryingGold = Math.min(this.goldCap, this.carryingGold + 18);
-          this.attackCooldown = 0.45;
-          this.attackAnim = 0.3;
-          SFX.mine();
-          game.spawnParticles(mine.x, GROUND_Y - 22, '#ffd54f', 6);
-          game.spawnFloatingText(this.x, this.y - 58, `+18g`, '#ffd54f');
-        } else {
-          this.performMeleeAttack(game);
-        }
-      } else if (this.isRanged()) {
-        this.performRangedAttack(game, null, true);
-      } else {
-        this.performMeleeAttack(game);
-      }
+    // Authentic Stick War controls: Q / Shift / K / Shield button to block
+    this.blocking = !!(keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyQ'] || keys['KeyK'] || game.virtualBlock);
+
+    // Manual Attack / Mine (Space / J / Hold Attack button)
+    if ((keys['Space'] || keys['KeyJ'] || game.virtualAttack) && this.attackCooldown <= 0) {
+      this.performManualPrimaryAction(game);
     }
 
-    // Manual Special Ability (Key E or Shift+Space or Right click)
-    if (keys['KeyE'] && this.specialCooldown <= 0) {
+    // Manual Special Ability (E / F)
+    if ((keys['KeyE'] || keys['KeyF']) && this.specialCooldown <= 0) {
       this.performSpecial(game);
     }
 
-    // Miner auto-deposit when controlled and near statue
+    // Miner auto-deposit when controlled and near own statue
     if (this.type === 'miner' && this.carryingGold > 0) {
       const statue = game.playerStatue;
-      if (Math.abs(this.x - statue.x) < 70) {
+      if (Math.abs(this.x - statue.x) < 85) {
         game.playerGold += this.carryingGold;
         game.spawnFloatingText(statue.x, statue.y - 100, `+${this.carryingGold} Gold`, '#ffd54f');
         this.carryingGold = 0;
+        this.mineProgress = 0;
         SFX.gold();
       }
+    }
+  }
+
+  performManualPrimaryAction(game) {
+    if (this.attackCooldown > 0) return;
+
+    if (this.type === 'miner') {
+      // Check nearest gold mine in 2.5D proximity
+      let nearestMine = null;
+      let nearestDist = Infinity;
+      for (const m of game.mines) {
+        const dx = Math.abs(m.x - this.x);
+        const dy = Math.abs(m.y - this.y);
+        if (dx < 76 && dy < 56) {
+          const d = Math.hypot(dx, dy);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearestMine = m;
+          }
+        }
+      }
+
+      if (nearestMine) {
+        this.dir = Math.sign(nearestMine.x - this.x) || this.dir;
+        if (this.carryingGold < this.goldCap) {
+          const gain = Math.max(18, Math.round(this.mineRate * 1.35));
+          this.carryingGold = Math.min(this.goldCap, this.carryingGold + gain);
+          this.attackCooldown = 0.40;
+          this.attackAnim = 0.30;
+          this.state = 'mine';
+          SFX.mine();
+          game.spawnParticles(nearestMine.x, nearestMine.y - 18, '#ffd54f', 6);
+          if (this.carryingGold >= this.goldCap) {
+            game.spawnFloatingText(this.x, this.y - 62, `TAS PENUH!`, '#ffeb3b');
+          } else {
+            game.spawnFloatingText(this.x, this.y - 58, `+${gain}g`, '#ffd54f');
+          }
+          return;
+        } else {
+          // Bag full — alert player or self-defend if enemy is right next to miner
+          const nearbyEnemy = game.units.find(u => !u.dead && !u.garrisoned && u.team !== this.team && Math.abs(u.x - this.x) < 62);
+          if (!nearbyEnemy) {
+            this.attackCooldown = 0.55;
+            game.spawnFloatingText(this.x, this.y - 62, `TAS PENUH! Ke Patung`, '#ffab40');
+            return;
+          }
+        }
+      }
+      // Self-defense pickaxe strike with user-control bonus
+      this.performMeleeAttack(game, 1.5);
+      return;
+    }
+
+    if (this.isRanged()) {
+      // Smart forward aim assist for manual ranged units + 1.5x user control bonus
+      let bestTarget = null;
+      let bestDist = this.range * 1.2;
+      for (const u of game.units) {
+        if (u.dead || u.garrisoned || u.team === this.team) continue;
+        const dx = u.x - this.x;
+        if (dx * this.dir > 12 && Math.abs(dx) < bestDist) {
+          bestDist = Math.abs(dx);
+          bestTarget = u;
+        }
+      }
+      if (!bestTarget && game.enemyStatue && game.enemyStatue.hp > 0) {
+        const dx = game.enemyStatue.x - this.x;
+        if (dx * this.dir > 12 && Math.abs(dx) < this.range * 1.25) {
+          bestTarget = game.enemyStatue;
+        }
+      }
+      this.performRangedAttack(game, bestTarget, true, 1.5);
+    } else {
+      // Authentic Stick War user-control damage bonus
+      this.performMeleeAttack(game, 1.5);
     }
   }
 
@@ -489,6 +594,8 @@ class Unit {
     } else if (this.type === 'archidon') {
       this.specialCooldown = 5.5;
       for (let i = -1; i <= 1; i++) {
+        const bowLvl = (this.upg && this.upg.archidon_bow) || this.upgradeLevel || 0;
+        const volleyTrail = bowLvl >= 3 ? '#ffd54f' : (bowLvl >= 2 ? '#b3e5fc' : 'rgba(255,255,255,0.75)');
         game.projectiles.push(new Projectile({
           x: this.x + this.dir * 14,
           y: this.y - 36,
@@ -497,7 +604,8 @@ class Unit {
           damage: this.damage * 0.9,
           team: this.team,
           type: 'arrow',
-          ownerId: this.id
+          ownerId: this.id,
+          trailColor: volleyTrail
         }));
       }
       SFX.bow();
@@ -507,10 +615,14 @@ class Unit {
 
   updateMinerAI(dt, game) {
     const statue = this.team === 'player' ? game.playerStatue : game.enemyStatue;
+    const stance = this.team === 'player' ? game.playerStance : game.enemyStance;
 
+    // Return to statue when bag is full
     if (this.carryingGold >= this.goldCap) {
-      if (Math.abs(this.x - statue.x) > 55) {
-        this.moveTowards(statue.x, dt, game);
+      const depositX = statue.x + (this.team === 'player' ? 38 : -38);
+      const depositY = GROUND_Y + 14;
+      if (Math.abs(this.x - statue.x) > 68) {
+        this.moveTowards2D(depositX, depositY, dt, game);
         this.state = 'return';
       } else {
         const earned = Math.round(this.carryingGold * (this.team === 'enemy' ? game.enemyGoldBonus : 1));
@@ -527,31 +639,58 @@ class Unit {
       return;
     }
 
-    // Pick a mine on own side
+    // Authentic Stick War rule: strictly max 2 Miners per gold vein (slot 0 = left, slot 1 = right)
     const teamMines = game.mines.filter(m => m.team === this.team);
-    if (!this.assignedMine || !teamMines.includes(this.assignedMine)) {
-      // Spread miners across mines
-      let bestMine = teamMines[0];
-      let minAssigned = 999;
+    const activePeerMiners = game.units.filter(u =>
+      u !== this && !u.dead && !u.garrisoned && u.type === 'miner' && u.team === this.team && u !== game.controlledUnit
+    );
+
+    // Verify if current assignment is still valid and not colliding on the same slot
+    let validAssignment = !!(this.assignedMine && teamMines.includes(this.assignedMine));
+    if (validAssignment) {
+      const sameMinePeers = activePeerMiners.filter(u => u.assignedMine === this.assignedMine);
+      if (sameMinePeers.length >= 2 || sameMinePeers.some(u => u.mineSlot === this.mineSlot)) {
+        validAssignment = false;
+      }
+    }
+
+    if (!validAssignment) {
+      this.assignedMine = null;
+      let bestMine = null;
+      let bestSlot = 0;
+      let minCount = 2; // strictly < 2 miners per gold vein
+
       for (const m of teamMines) {
-        const count = game.units.filter(u => !u.dead && u.type === 'miner' && u.team === this.team && u.assignedMine === m).length;
-        if (count < minAssigned) {
-          minAssigned = count;
+        const peersOnMine = activePeerMiners.filter(u => u.assignedMine === m);
+        if (peersOnMine.length < minCount) {
+          minCount = peersOnMine.length;
           bestMine = m;
+          bestSlot = peersOnMine.some(u => u.mineSlot === 0) ? 1 : 0;
         }
       }
-      this.assignedMine = bestMine;
+
+      if (bestMine) {
+        this.assignedMine = bestMine;
+        this.mineSlot = bestSlot;
+      } else {
+        // Authentic Stick War rule: excess miners (> 2 per vein) fight as soldiers!
+        this.updateCombatAI(dt, game, stance);
+        return;
+      }
     }
 
     const mine = this.assignedMine;
-    if (!mine) return;
+    const targetX = mine.x + (this.mineSlot === 0 ? -28 : 28);
+    const targetY = mine.y + (this.mineSlot === 0 ? -2 : 4);
+    const dist = Math.hypot(this.x - targetX, this.y - targetY);
 
-    const targetX = mine.x + (this.team === 'player' ? -24 : 24);
-    if (Math.abs(this.x - targetX) > 16) {
-      this.moveTowards(targetX, dt, game);
+    if (dist > 10) {
+      this.moveTowards2D(targetX, targetY, dt, game);
       this.state = 'move';
     } else {
-      this.dir = Math.sign(mine.x - this.x) || 1;
+      this.x = targetX;
+      this.y = targetY;
+      this.dir = this.mineSlot === 0 ? 1 : -1;
       this.state = 'mine';
       const hustle = (this.team === 'player' && game.activeBuffs.miner_hustle > 0) ? 1.65 : 1;
       this.mineProgress += this.mineRate * hustle * dt;
@@ -559,7 +698,7 @@ class Unit {
         this.attackCooldown = 0.7 / hustle;
         this.attackAnim = 0.35;
         if (this.team === 'player') {
-          game.spawnParticles(mine.x, GROUND_Y - 18, '#ffd54f', 3);
+          game.spawnParticles(mine.x, mine.y - 18, '#ffd54f', 3);
         }
       }
       if (this.mineProgress >= 10) {
@@ -650,6 +789,20 @@ class Unit {
     this.walkCycle += dt * (spd * 0.085);
   }
 
+  moveTowards2D(targetX, targetY, dt, game) {
+    const dx = targetX - this.x;
+    const dy = targetY - this.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.01) return;
+    if (Math.abs(dx) > 2) this.dir = dx >= 0 ? 1 : -1;
+    const spd = this.getEffectiveSpeed(game);
+    const step = Math.min(dist, spd * dt);
+    this.x += (dx / dist) * step;
+    this.y += (dy / dist) * step * 0.75;
+    this.y = Math.max(GROUND_Y - 10, Math.min(GROUND_Y + 46, this.y));
+    this.walkCycle += dt * (spd * 0.085);
+  }
+
   performMeleeAttack(game, dmgMult = 1) {
     this.attackCooldown = this.getEffectiveAttackSpeed(game);
     this.attackAnim = 0.32;
@@ -662,7 +815,7 @@ class Unit {
       SFX.giantSmash();
       game.shockwaves.push({
         x: this.x + this.dir * 52,
-        y: GROUND_Y - 4,
+        y: this.y - 4,
         radius: 12,
         maxRadius: def.splashRadius,
         color: '#ffb74d',
@@ -704,61 +857,70 @@ class Unit {
     }
   }
 
-  performRangedAttack(game, target, manual = false) {
+  performRangedAttack(game, target, manual = false, dmgMult = 1) {
     this.attackCooldown = this.getEffectiveAttackSpeed(game);
     this.attackAnim = 0.35;
 
     const startX = this.x + this.dir * 14;
     const startY = this.y - this.height * 0.72;
+    const dmg = this.damage * dmgMult;
 
     let vx, vy;
-    if (manual || !target) {
-      const speed = this.type === 'magikill' ? 360 : 560;
+    if (!target) {
+      const speed = this.type === 'magikill' ? 370 : 580;
       vx = this.dir * speed;
-      vy = this.type === 'magikill' ? -55 : -155;
+      vy = this.type === 'magikill' ? -50 : -145;
     } else {
       const dx = target.x - startX;
       const dist = Math.abs(dx);
-      const projSpeed = this.type === 'magikill' ? 350 : 540;
+      const projSpeed = this.type === 'magikill' ? 360 : 560;
       const gravity = this.type === 'magikill' ? 120 : 540;
-      const flightTime = Math.max(0.22, dist / projSpeed);
+      const flightTime = Math.max(0.20, dist / projSpeed);
       vx = dx / flightTime;
-      const targetY = (target instanceof Statue) ? (GROUND_Y - 75) : (GROUND_Y - target.height * 0.65);
+      const targetY = (target instanceof Statue) ? (target.y - 75) : (target.y - target.height * 0.65);
       vy = (targetY - startY - 0.5 * gravity * flightTime * flightTime) / flightTime;
-      // Slight natural inaccuracy for AI
-      vy += (Math.random() - 0.5) * 24;
+      // Manual shots are crisp & accurate; AI has slight natural spread
+      if (!manual) vy += (Math.random() - 0.5) * 24;
     }
 
     if (this.type === 'magikill') {
       SFX.magic();
       game.projectiles.push(new Projectile({
         x: startX, y: startY, vx, vy,
-        damage: this.damage,
+        damage: dmg,
         team: this.team,
         type: 'magic',
         ownerId: this.id,
         splash: UNIT_DEFS.magikill.splashRadius,
         stun: 1.35 + (this.staffUpgrade || 0) * 0.35,
-        isHeadshotEligible: false
+        isHeadshotEligible: false,
+        groundY: this.y
       }));
     } else if (this.type === 'toxic_dead') {
       SFX.bow();
       game.projectiles.push(new Projectile({
         x: startX, y: startY, vx, vy,
-        damage: this.damage,
+        damage: dmg,
         team: this.team,
         type: 'toxic',
         ownerId: this.id,
-        isHeadshotEligible: false
+        isHeadshotEligible: false,
+        groundY: this.y
       }));
     } else {
       SFX.bow();
+      const bowLvl = (this.upg && this.upg.archidon_bow) || this.upgradeLevel || 0;
+      const arrowTrail = this.team === 'enemy'
+        ? 'rgba(255, 138, 128, 0.72)'
+        : (bowLvl >= 3 ? '#ffd54f' : (bowLvl >= 2 ? '#b3e5fc' : 'rgba(255, 255, 255, 0.7)'));
       game.projectiles.push(new Projectile({
         x: startX, y: startY, vx, vy,
-        damage: this.damage,
+        damage: dmg,
         team: this.team,
         type: 'arrow',
-        ownerId: this.id
+        ownerId: this.id,
+        groundY: this.y,
+        trailColor: arrowTrail
       }));
     }
   }

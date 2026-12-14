@@ -188,32 +188,48 @@ class GameUI {
     const knob = document.getElementById('v-knob');
     let joyActive = false;
 
-    const handleJoy = (clientX) => {
+    const handleJoy = (clientX, clientY) => {
       const rect = joy.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
-      const dx = Math.max(-32, Math.min(32, clientX - cx));
-      knob.style.transform = `translate(${dx}px, 0px)`;
-      this.game.virtualMoveDir = Math.abs(dx) < 6 ? 0 : Math.sign(dx);
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const mag = Math.hypot(dx, dy);
+      const maxR = 32;
+      if (mag > maxR) {
+        dx = (dx / mag) * maxR;
+        dy = (dy / mag) * maxR;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      this.game.virtualMoveX = Math.abs(dx) < 6 ? 0 : dx / maxR;
+      this.game.virtualMoveY = Math.abs(dy) < 6 ? 0 : dy / maxR;
     };
 
     const endJoy = () => {
       joyActive = false;
       knob.style.transform = 'translate(0px, 0px)';
-      this.game.virtualMoveDir = 0;
+      this.game.virtualMoveX = 0;
+      this.game.virtualMoveY = 0;
     };
 
-    joy.addEventListener('pointerdown', (e) => { joyActive = true; joy.setPointerCapture(e.pointerId); handleJoy(e.clientX); });
-    joy.addEventListener('pointermove', (e) => { if (joyActive) handleJoy(e.clientX); });
+    joy.addEventListener('pointerdown', (e) => { joyActive = true; joy.setPointerCapture(e.pointerId); handleJoy(e.clientX, e.clientY); });
+    joy.addEventListener('pointermove', (e) => { if (joyActive) handleJoy(e.clientX, e.clientY); });
     joy.addEventListener('pointerup', endJoy);
     joy.addEventListener('pointercancel', endJoy);
 
     document.getElementById('v-btn-special').onclick = () => this.game.triggerManualSpecial();
-    document.getElementById('v-btn-attack').onclick = () => this.game.triggerManualAttack();
+
+    const atkBtn = document.getElementById('v-btn-attack');
+    atkBtn.addEventListener('pointerdown', () => { this.game.virtualAttack = true; this.game.triggerManualAttack(); });
+    atkBtn.addEventListener('pointerup', () => { this.game.virtualAttack = false; });
+    atkBtn.addEventListener('pointerleave', () => { this.game.virtualAttack = false; });
+    atkBtn.addEventListener('pointercancel', () => { this.game.virtualAttack = false; });
 
     const blockBtn = document.getElementById('v-btn-block');
     blockBtn.addEventListener('pointerdown', () => { this.game.virtualBlock = true; });
-    blockBtn.addEventListener('pointerup', () => { this.game.virtualBlock = false; this.game.keys['ShiftLeft'] = false; });
-    blockBtn.addEventListener('pointerleave', () => { this.game.virtualBlock = false; this.game.keys['ShiftLeft'] = false; });
+    blockBtn.addEventListener('pointerup', () => { this.game.virtualBlock = false; });
+    blockBtn.addEventListener('pointerleave', () => { this.game.virtualBlock = false; });
+    blockBtn.addEventListener('pointercancel', () => { this.game.virtualBlock = false; });
   }
 
   bindLanEvents() {
@@ -323,8 +339,19 @@ class GameUI {
       slot.className = `upg-slot ${this.selectedUpgradeId === up.id ? 'selected' : ''} ${cur >= up.maxLevel ? 'maxed' : ''}`;
       slot.style.left = `${up.x}%`;
       slot.style.top = `${up.y}%`;
-      slot.title = `${up.name} (${cur}/${up.maxLevel})`;
-      slot.innerHTML = `<div class="upg-fill" style="height:${pct}%"></div>`;
+      slot.title = `${up.unit} — ${up.name} (Level ${cur}/${up.maxLevel})`;
+
+      let pipsHtml = '';
+      for (let i = 0; i < up.maxLevel; i++) {
+        pipsHtml += `<span class="upg-pip ${i < cur ? 'filled' : ''}"></span>`;
+      }
+
+      slot.innerHTML = `
+        <div class="upg-fill" style="height:${pct}%"></div>
+        <span class="upg-icon">${up.icon || '⬆️'}</span>
+        <span class="upg-label">${up.shortLabel || up.name}</span>
+        <span class="upg-pips">${pipsHtml}</span>
+      `;
       slot.onclick = () => {
         this.selectedUpgradeId = up.id;
         this.renderArmory();
@@ -334,7 +361,7 @@ class GameUI {
 
     const selected = UPGRADE_DEFS.find(u => u.id === this.selectedUpgradeId) || UPGRADE_DEFS[0];
     const selLvl = d.upgrades[selected.id] || 0;
-    document.getElementById('armory-sel-name').textContent = selected.name;
+    document.getElementById('armory-sel-name').textContent = `${selected.icon || ''} ${selected.unit}: ${selected.name}`;
     document.getElementById('armory-sel-desc').textContent = selected.desc;
     document.getElementById('armory-sel-level').textContent =
       selLvl >= selected.maxLevel ? 'MAX' : `Level ${selLvl}/${selected.maxLevel}`;
@@ -342,6 +369,86 @@ class GameUI {
     const upgBtn = document.getElementById('btn-armory-upgrade');
     upgBtn.disabled = selLvl >= selected.maxLevel || d.upgradePoints <= 0;
     upgBtn.textContent = selLvl >= selected.maxLevel ? 'MAXED' : 'UPGRADE';
+
+    this.updateArmoryVisuals(d.upgrades || {});
+  }
+
+  updateArmoryVisuals(u) {
+    const setAttr = (id, attr, val) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute(attr, val);
+    };
+
+    // Order Statue (statue_hp & statue_crown)
+    const hpLvl = u.statue_hp || 0;
+    const crownLvl = u.statue_crown || 0;
+    setAttr('arm-statue-base', 'fill', hpLvl >= 3 ? '#eceff1' : hpLvl === 2 ? '#b0bec5' : hpLvl === 1 ? '#809199' : '#6f7a80');
+    setAttr('arm-statue-plinth', 'stroke', hpLvl >= 3 ? '#ffd54f' : hpLvl >= 1 ? '#cfd8dc' : '#37474f');
+    setAttr('arm-statue-emblem', 'opacity', hpLvl >= 2 ? '1' : '0');
+    setAttr('arm-statue-emblem', 'fill', hpLvl >= 3 ? '#ffb300' : '#1565c0');
+    const statueColor = hpLvl >= 3 ? '#fff8e1' : hpLvl >= 2 ? '#eceff1' : '#9aa4aa';
+    ['arm-statue-l1', 'arm-statue-l2', 'arm-statue-torso', 'arm-statue-a1', 'arm-statue-a2'].forEach(id => setAttr(id, 'stroke', statueColor));
+    setAttr('arm-statue-head', 'fill', hpLvl >= 3 ? '#fff8e1' : hpLvl >= 2 ? '#eceff1' : '#aeb7bd');
+    setAttr('arm-statue-crown', 'fill', crownLvl >= 2 ? '#ffd54f' : crownLvl === 1 ? '#ffb300' : '#c89b3c');
+    setAttr('arm-statue-aura', 'opacity', crownLvl >= 3 ? '0.32' : crownLvl === 2 ? '0.16' : '0');
+
+    // Castle Archidon bow tier
+    const castleLvl = u.castle_archidon || 0;
+    setAttr('arm-castle-bow', 'stroke', castleLvl >= 2 ? '#ffd54f' : '#e0f7fa');
+
+    // Miner (pickaxe & bag/helmet)
+    const pickLvl = u.miner_pickaxe || 0;
+    const bagLvl = u.miner_bag || 0;
+    setAttr('arm-miner-pick', 'stroke', pickLvl >= 3 ? '#00e5ff' : pickLvl === 2 ? '#ffd54f' : pickLvl === 1 ? '#eceff1' : '#90a4ae');
+    setAttr('arm-miner-bag', 'fill', bagLvl >= 3 ? '#ffd54f' : bagLvl === 2 ? '#c7963e' : bagLvl === 1 ? '#a17339' : '#8d6e63');
+    setAttr('arm-miner-bag', 'stroke', bagLvl >= 2 ? '#ffd54f' : '#4e342e');
+    setAttr('arm-miner-helm', 'opacity', bagLvl >= 1 ? '1' : '0');
+    setAttr('arm-miner-helm', 'fill', bagLvl >= 3 ? '#ffd54f' : bagLvl === 2 ? '#b0bec5' : '#ffb300');
+    setAttr('arm-miner-lamp', 'opacity', bagLvl >= 3 ? '1' : '0');
+
+    // Swordwrath (helmet & blade)
+    const swHelm = u.sword_helmet || 0;
+    const swBlade = u.sword_blade || 0;
+    setAttr('arm-sword-helm', 'opacity', swHelm >= 1 ? '1' : '0');
+    setAttr('arm-sword-helm', 'fill', swHelm >= 3 ? '#ffd54f' : swHelm === 2 ? '#90a4ae' : '#d32f2f');
+    setAttr('arm-sword-guard', 'stroke', swBlade >= 2 ? '#ffd54f' : '#90a4ae');
+    setAttr('arm-sword-blade', 'fill', swBlade >= 3 ? '#ffd54f' : swBlade === 2 ? '#fff59d' : 'url(#steelBlade)');
+
+    // Archidon (bow & hood)
+    const bowLvl = u.archidon_bow || 0;
+    setAttr('arm-arch-bow', 'stroke', bowLvl >= 3 ? '#ffd54f' : bowLvl === 2 ? '#e0f7fa' : bowLvl === 1 ? '#8d5524' : '#6d3d18');
+    setAttr('arm-arch-string', 'stroke', bowLvl >= 3 ? '#ffee58' : '#eceff1');
+    setAttr('arm-arch-hood', 'opacity', bowLvl >= 3 ? '1' : '0');
+
+    // Spearton (helmet, shield, spear)
+    const spHelm = u.spear_helmet || 0;
+    const spShield = u.spear_shield || 0;
+    const spWeap = u.spear_weapon || 0;
+    setAttr('arm-spear-helm', 'fill', spHelm >= 3 ? '#ffd54f' : spHelm === 2 ? '#cfd8dc' : spHelm === 1 ? '#b39a4c' : '#607d8b');
+    setAttr('arm-spear-plume', 'opacity', spHelm >= 1 ? '1' : '0.35');
+    setAttr('arm-spear-shield', 'fill', spShield >= 3 ? '#ffd54f' : spShield === 2 ? '#b8860b' : spShield === 1 ? '#546e7a' : '#8d5524');
+    setAttr('arm-spear-shield', 'stroke', spShield >= 2 ? '#fff8e1' : spShield === 1 ? '#cfd8dc' : '#5d3210');
+    setAttr('arm-spear-shaft', 'stroke', spWeap >= 3 ? '#ffb300' : '#5d3210');
+    setAttr('arm-spear-tip', 'fill', spWeap >= 3 ? '#ffd54f' : spWeap === 2 ? '#fff59d' : 'url(#steelBlade)');
+
+    // Magikill (hat & staff)
+    const mHat = u.magikill_hat || 0;
+    const mStaff = u.magikill_staff || 0;
+    setAttr('arm-magi-hat', 'fill', mHat >= 3 ? '#4a148c' : mHat >= 2 ? '#311b92' : '#1a1224');
+    setAttr('arm-magi-brim', 'stroke', mHat >= 2 ? '#ffd54f' : '#7b1fa2');
+    setAttr('arm-magi-robe', 'stroke', mHat >= 2 ? '#ffd54f' : '#7b1fa2');
+    setAttr('arm-magi-staff', 'stroke', mStaff >= 3 ? '#ffd54f' : mStaff >= 2 ? '#7b1fa2' : '#4e2e16');
+    setAttr('arm-magi-orb', 'fill', mStaff >= 3 ? '#40e0ff' : '#e040fb');
+    setAttr('arm-magi-orb-glow', 'fill', mStaff >= 3 ? '#40e0ff' : '#ce93d8');
+
+    // Giant (club model evolves Lv 0 -> Lv 3)
+    const gLvl = u.giant_growth || 0;
+    setAttr('arm-giant-club-body', 'fill', gLvl >= 3 ? '#263238' : 'url(#woodClub)');
+    setAttr('arm-giant-club-body', 'stroke', gLvl >= 3 ? '#ffd54f' : '#241204');
+    setAttr('arm-giant-club-band', 'opacity', gLvl >= 1 ? '1' : '0');
+    setAttr('arm-giant-club-band', 'fill', gLvl >= 3 ? '#ffd54f' : '#546e7a');
+    setAttr('arm-giant-club-spikes', 'opacity', gLvl >= 2 ? '1' : '0');
+    setAttr('arm-giant-eye', 'fill', gLvl >= 3 ? '#ffd54f' : '#ffffff');
   }
 
   performSelectedUpgrade() {
@@ -391,21 +498,42 @@ class GameUI {
     CAMPAIGN_LEVELS.forEach(lvl => {
       const unlocked = lvl.id <= d.unlockedLevel;
       const completed = d.completedLevels.includes(lvl.id);
+      const isCurrentTarget = lvl.id === d.unlockedLevel && !completed;
+      const isSelected = lvl.id === this.selectedCampaignId;
+
+      // Interactive segmented territory polygon on the map
+      if (lvl.regionId) {
+        const regEl = document.getElementById(lvl.regionId);
+        if (regEl) {
+          regEl.classList.toggle('conquered', completed);
+          regEl.classList.toggle('unlocked-region', unlocked);
+          regEl.classList.toggle('locked-region', !unlocked);
+          regEl.classList.toggle('selected-region', isSelected);
+          regEl.onclick = unlocked
+            ? () => {
+                this.selectedCampaignId = lvl.id;
+                this.renderCampaignMap();
+              }
+            : null;
+        }
+      }
+
+      // Only show unlocked & conquered stage dots cleanly like original Stick War progression
+      if (!unlocked) return;
 
       const dot = document.createElement('button');
-      dot.className = `map-node ${completed ? 'completed' : (unlocked ? 'unlocked' : 'locked')}`;
+      dot.className = `map-node ${completed ? 'completed' : 'unlocked'} ${isCurrentTarget ? 'current-target' : ''}`;
       dot.style.left = `${lvl.mapX}%`;
       dot.style.top = `${lvl.mapY}%`;
-      dot.title = `Stage ${lvl.id}: ${lvl.name}`;
-      if (unlocked) {
-        dot.onclick = () => {
-          this.selectedCampaignId = lvl.id;
-          this.renderCampaignMap();
-        };
-      }
+      dot.title = `Stage ${lvl.id}: ${lvl.name} — ${lvl.enemyLabel || lvl.nation}`;
+      dot.innerHTML = `<span class="node-num">${completed ? '✓' : lvl.id}</span>`;
+      dot.onclick = () => {
+        this.selectedCampaignId = lvl.id;
+        this.renderCampaignMap();
+      };
       layer.appendChild(dot);
 
-      if (lvl.id === this.selectedCampaignId) {
+      if (isSelected) {
         const flag = document.createElement('div');
         flag.className = 'crown-flag';
         flag.style.left = `${lvl.mapX}%`;
@@ -416,7 +544,8 @@ class GameUI {
     });
 
     const curLvl = CAMPAIGN_LEVELS.find(l => l.id === this.selectedCampaignId) || CAMPAIGN_LEVELS[0];
-    document.getElementById('map-stage-name').textContent = `Stage ${curLvl.id}: ${curLvl.name} (${curLvl.nation})`;
+    const isDone = d.completedLevels.includes(curLvl.id);
+    document.getElementById('map-stage-name').textContent = `Stage ${curLvl.id}/10: ${curLvl.name} — ${curLvl.enemyLabel || curLvl.nation} ${isDone ? '✅' : ''}`;
     document.getElementById('map-stage-desc').textContent = `${curLvl.desc} • Hadiah: +${curLvl.rewardGems} Gems, +${curLvl.rewardPoints} Poin Upgrade`;
   }
 
@@ -495,6 +624,11 @@ class GameUI {
     }
     controls.classList.remove('hidden');
     document.getElementById('control-unit-name').textContent = `${UNIT_DEFS[unit.type].icon} ${UNIT_DEFS[unit.type].name}`;
+    const specBtn = document.getElementById('v-btn-special');
+    const atkBtn = document.getElementById('v-btn-attack');
+    const specLabels = { miner: '—', swordwrath: 'LEAP', archidon: 'VOLLEY', spearton: 'THROW', magikill: 'SUMMON', giant: 'QUAKE' };
+    specBtn.textContent = specLabels[unit.type] || 'SPECIAL';
+    atkBtn.textContent = unit.type === 'miner' ? '⛏️' : (unit.type === 'archidon' ? '🏹' : '💥');
   }
 
   showToast(msg, color = '#ffd54f') {

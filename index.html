@@ -170,7 +170,7 @@
           <div class="mode-choices">
             <button id="mode-campaign" class="glossy-btn btn-red mode-btn">
               <span class="mb-title">CAMPAIGN</span>
-              <span class="mb-sub">Taklukkan Peta Inamorta (8 Wilayah)</span>
+              <span class="mb-sub">Taklukkan Peta Inamorta (10 Stage Progresif)</span>
             </button>
             <button id="mode-tournament" class="glossy-btn btn-blue mode-btn">
               <span class="mb-title">TOURNAMENT</span>
@@ -191,133 +191,269 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: ARMORY / UPGRADE (sesuai SS 2 — tanpa Shop & Skins) -->
+  <!-- SCREEN 2: ARMORY / UPGRADE (Unit Stickman Asli & Slot Upgrade Jelas Tanpa Nutupi Unit) -->
   <section id="screen-armory" class="screen hidden">
     <div class="stage-frame armory-scene">
       <!-- Illustrated Armory Camp SVG -->
       <svg class="scene-bg" viewBox="0 0 1100 540" preserveAspectRatio="none">
         <defs>
           <linearGradient id="armSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#8bb8f8" />
-            <stop offset="100%" stop-color="#b8d5fb" />
+            <stop offset="0%" stop-color="#6fa5f5" />
+            <stop offset="100%" stop-color="#bcd9fc" />
+          </linearGradient>
+          <linearGradient id="armGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2bb83a" />
+            <stop offset="65%" stop-color="#1f8c2b" />
+            <stop offset="100%" stop-color="#145c1c" />
+          </linearGradient>
+          <linearGradient id="woodClub" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8d5524" />
+            <stop offset="55%" stop-color="#6b3c14" />
+            <stop offset="100%" stop-color="#422209" />
+          </linearGradient>
+          <linearGradient id="steelBlade" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f5f8fa" />
+            <stop offset="50%" stop-color="#b0bec5" />
+            <stop offset="100%" stop-color="#607d8b" />
           </linearGradient>
         </defs>
+
+        <!-- Sky & Soft Clouds -->
         <rect width="1100" height="540" fill="url(#armSky)" />
+        <path d="M120,62 Q155,36 198,50 Q235,28 282,48 Q318,40 348,64 Z" fill="#ffffff" opacity="0.82" />
+        <path d="M460,82 Q495,62 536,74 Q572,56 615,78 Z" fill="#ffffff" opacity="0.72" />
 
-        <!-- Background Rolling Hills -->
-        <path d="M0,315 Q350,210 720,255 Q950,275 1100,320 L1100,540 L0,540 Z" fill="#17b54a" />
-        <path d="M0,390 Q280,355 560,365 Q860,320 1100,375 L1100,540 L0,540 Z" fill="#1ef01a" />
+        <!-- Background Rolling Hills & Foreground Camp Ground -->
+        <path d="M0,295 Q320,210 660,248 Q910,272 1100,290 L1100,540 L0,540 Z" fill="#239e46" />
+        <path d="M0,360 Q380,335 760,348 Q960,355 1100,344 L1100,540 L0,540 Z" fill="url(#armGround)" />
 
-        <!-- Medieval Tents -->
-        <g fill="#5b6d5a" stroke="#2c3a2c" stroke-width="3">
-          <polygon points="95,295 140,210 185,295" />
-          <polygon points="128,295 140,248 152,295" fill="#ffd54f" stroke="none" />
-          <polygon points="185,280 230,195 275,280" />
-          <polygon points="218,280 230,234 242,280" fill="#ffd54f" stroke="none" />
-          <polygon points="550,245 595,155 645,245" />
-          <polygon points="582,245 595,195 608,245" fill="#ffd54f" stroke="none" />
+        <!-- Darker Soil Band at Bottom for Upgrade Slots (Clean separation!) -->
+        <rect x="0" y="438" width="1100" height="102" fill="#2b2116" opacity="0.82" />
+        <line x1="0" y1="438" x2="1100" y2="438" stroke="#6d4c26" stroke-width="3" />
+
+        <!-- Distant Camp Tents -->
+        <g fill="#5b6d5a" stroke="#2c3a2c" stroke-width="2.5">
+          <polygon points="390,262 426,196 462,262" />
+          <polygon points="416,262 426,226 436,262" fill="#ffd54f" stroke="none" />
+          <polygon points="468,256 510,178 552,256" />
+          <polygon points="498,256 510,214 522,256" fill="#ffd54f" stroke="none" />
         </g>
 
-        <!-- Center Armory Tent -->
-        <g transform="translate(495, 225)">
-          <line x1="0" y1="-118" x2="0" y2="-75" stroke="#5d4037" stroke-width="5" />
-          <polygon points="0,-116 -36,-102 0,-88" fill="#ef6c00" stroke="#3e2723" stroke-width="2" />
-          <path d="M-112,75 Q-68,-10 0,-88 Q68,-10 112,75 Z" fill="#3a6375" stroke="#1e2d34" stroke-width="4" />
-          <path d="M-50,75 L-42,-10 L42,-10 L50,75 Z" fill="#e67e22" stroke="#1e2d34" stroke-width="3" />
-          <rect x="-32" y="-2" width="64" height="77" fill="#5d3210" />
-          <ellipse cx="0" cy="72" rx="46" ry="14" fill="#ffb74d" opacity="0.45" />
+        <!-- ORDER STATUE (Left Side, Cleanly Framed) -->
+        <g id="arm-statue-group" transform="translate(245, 272)">
+          <!-- Stone Base (Upgrades with statue_hp) -->
+          <ellipse id="arm-statue-base" cx="0" cy="40" rx="64" ry="20" fill="#6f7a80" stroke="#37474f" stroke-width="3" />
+          <rect id="arm-statue-plinth" x="-46" y="20" width="92" height="20" rx="4" fill="#828e94" stroke="#37474f" stroke-width="2.5" />
+          <polygon id="arm-statue-emblem" points="0,23 10,28 7,38 0,42 -7,38 -10,28" fill="#1565c0" stroke="#ffd54f" stroke-width="1.5" opacity="0" />
+          <!-- Sculpted Stickman Statue -->
+          <line id="arm-statue-l1" x1="-20" y1="22" x2="-4" y2="-40" stroke="#909aa0" stroke-width="16" stroke-linecap="round" />
+          <line id="arm-statue-l2" x1="20" y1="22" x2="4" y2="-40" stroke="#909aa0" stroke-width="16" stroke-linecap="round" />
+          <line id="arm-statue-torso" x1="0" y1="-40" x2="0" y2="-110" stroke="#9aa4aa" stroke-width="18" stroke-linecap="round" />
+          <polyline id="arm-statue-a1" points="-4,-94 -34,-76 -26,-50" fill="none" stroke="#8c969c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <line id="arm-statue-a2" x1="4" y1="-98" x2="66" y2="-104" stroke="#9aa4aa" stroke-width="13" stroke-linecap="round" />
+          <circle id="arm-statue-head" cx="0" cy="-130" r="20" fill="#aeb7bd" stroke="#546e7a" stroke-width="2.5" />
+          <!-- Crown Aura & Golden Crown (Upgrades with statue_crown) -->
+          <circle id="arm-statue-aura" cx="0" cy="-156" r="28" fill="#ffd54f" opacity="0" />
+          <polygon id="arm-statue-crown" points="-20,-146 -14,-170 -2,-152 10,-172 20,-146" fill="#c89b3c" stroke="#7a4c00" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Label -->
+          <rect x="-44" y="45" width="88" height="17" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="57" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#ffd54f">ORDER STATUE</text>
         </g>
 
-        <!-- ORDER STATUE (Left) -->
-        <g transform="translate(325, 295)">
-          <ellipse cx="0" cy="40" rx="68" ry="26" fill="#7d878c" stroke="#37474f" stroke-width="3" />
-          <line x1="-22" y1="28" x2="-4" y2="-45" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
-          <line x1="22" y1="28" x2="4" y2="-45" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
-          <line x1="0" y1="-45" x2="0" y2="-122" stroke="#8c969c" stroke-width="18" stroke-linecap="round" />
-          <line x1="0" y1="-108" x2="72" y2="-112" stroke="#8c969c" stroke-width="14" stroke-linecap="round" />
-          <circle cx="0" cy="-142" r="22" fill="#9ea7ad" />
-          <polygon points="-22,-158 -15,-185 -2,-165 10,-186 22,-158" fill="#ffb300" stroke="#8d5800" stroke-width="2" />
+        <!-- Castle Archidon perched beside Statue (Distinct Royal Hooded Ranger Skin!) -->
+        <g id="arm-castle-archer" transform="translate(334, 276)">
+          <ellipse cx="0" cy="30" rx="22" ry="7" fill="#5e696e" stroke="#37474f" stroke-width="2" />
+          <!-- Royal Blue-Gold Hooded Cloak -->
+          <polygon points="-2,-24 -22,20 4,14" fill="#0d47a1" stroke="#ffd54f" stroke-width="2" />
+          <!-- Legs -->
+          <polyline points="0,2 -9,15 -14,27" fill="none" stroke="#102030" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,2 9,15 13,27" fill="none" stroke="#102030" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Torso & Head with Royal Hood -->
+          <line x1="0" y1="2" x2="0" y2="-24" stroke="#102030" stroke-width="6.5" stroke-linecap="round" />
+          <circle cx="0" cy="-35" r="9.5" fill="#0d1117" />
+          <path d="M-12,-33 Q-2,-52 11,-40 L4,-32 Z" fill="#0d47a1" stroke="#ffd54f" stroke-width="1.8" />
+          <circle cx="4" cy="-36" r="2" fill="#40e0ff" />
+          <!-- Quiver -->
+          <line x1="-10" y1="-26" x2="-4" y2="-4" stroke="#6d3d18" stroke-width="5" stroke-linecap="round" />
+          <!-- Front Arm holding Bow + Back Arm drawing string -->
+          <polyline points="0,-20 14,-21 24,-20" fill="none" stroke="#102030" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,-20 -10,-15 -4,-20" fill="none" stroke="#102030" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Ornate Castle Bow, Luminous String & Arrow -->
+          <path id="arm-castle-bow" d="M18,-38 Q34,-20 18,-2" fill="none" stroke="#e0f7fa" stroke-width="3.8" stroke-linecap="round" />
+          <polyline points="18,-38 -2,-20 18,-2" fill="none" stroke="#40e0ff" stroke-width="1.4" />
+          <line x1="-2" y1="-20" x2="31" y2="-20" stroke="#e0f7fa" stroke-width="2.2" />
+          <polygon points="31,-20 26,-23 26,-17" fill="#ffd54f" />
         </g>
 
-        <!-- Castle Archidon sitting below Statue -->
-        <g transform="translate(272, 345)">
-          <circle cx="0" cy="-22" r="10" fill="#111" />
-          <line x1="0" y1="-12" x2="-6" y2="14" stroke="#111" stroke-width="7" stroke-linecap="round" />
-          <line x1="-6" y1="14" x2="-26" y2="34" stroke="#111" stroke-width="6" stroke-linecap="round" />
-          <line x1="-6" y1="14" x2="14" y2="32" stroke="#111" stroke-width="6" stroke-linecap="round" />
-          <path d="M-24,-10 Q-48,12 -32,36" fill="none" stroke="#5d3210" stroke-width="4" />
+        <!-- ================= 6 ARTICULATED STICKMAN UNITS ON PEDESTALS ================= -->
+
+        <!-- 1. MINER (x = 175) -->
+        <g transform="translate(175, 405)">
+          <!-- Gold Ore Rock beside pedestal -->
+          <path d="M-54,12 L-46,-10 L-26,-16 L-12,-4 L-16,14 Z" fill="#636c70" stroke="#2f393e" stroke-width="2.5" />
+          <polygon points="-40,-8 -33,-12 -28,-4 -36,-2" fill="#ffd54f" />
+          <polygon points="-24,-6 -18,-3 -22,3 -27,0" fill="#ffca28" />
+          <!-- Stone Pedestal -->
+          <ellipse cx="0" cy="14" rx="44" ry="12" fill="#8d969c" stroke="#455a64" stroke-width="2.5" />
+          <!-- Gold Sack on Back (Upgrades with miner_bag) -->
+          <ellipse id="arm-miner-bag" cx="-14" cy="-34" rx="11" ry="14" fill="#8d6e63" stroke="#4e342e" stroke-width="2.2" />
+          <!-- Articulated Legs -->
+          <polyline points="0,-18 -10,-3 -14,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,-18 11,-3 14,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Torso & Head -->
+          <line x1="0" y1="-18" x2="2" y2="-52" stroke="#111" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="2" cy="-65" r="11" fill="#111" />
+          <path id="arm-miner-helm" d="M-10,-68 Q2,-82 14,-68 Z" fill="#ffb300" stroke="#37474f" stroke-width="1.5" opacity="0" />
+          <circle id="arm-miner-lamp" cx="10" cy="-73" r="3.2" fill="#fff59d" opacity="0" />
+          <circle cx="6" cy="-66" r="1.8" fill="#fff" />
+          <!-- BOTH Arms Gripping Pickaxe -->
+          <polyline points="2,-46 16,-38 22,-48" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,-46 -12,-36 12,-42" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Wooden Pickaxe Handle & Curved Head (Upgrades with miner_pickaxe) -->
+          <line x1="4" y1="-34" x2="34" y2="-66" stroke="#79461a" stroke-width="4.5" stroke-linecap="round" />
+          <path id="arm-miner-pick" d="M18,-74 Q34,-68 42,-50" fill="none" stroke="#90a4ae" stroke-width="5" stroke-linecap="round" />
+          <!-- Nameplate -->
+          <rect x="-36" y="18" width="72" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">MINER</text>
         </g>
 
-        <!-- 6 STICKMAN UNITS ON STONE PEDESTALS -->
-        <!-- 1. Miner -->
-        <g transform="translate(310, 465)">
-          <ellipse cx="-26" cy="-18" rx="34" ry="22" fill="#6d767a" stroke="#37474f" stroke-width="3" />
-          <ellipse cx="0" cy="14" rx="46" ry="14" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+        <!-- 2. SWORDWRATH (x = 325) -->
+        <g transform="translate(325, 405)">
+          <ellipse cx="0" cy="14" rx="44" ry="12" fill="#8d969c" stroke="#455a64" stroke-width="2.5" />
+          <!-- Agile Combat Legs -->
+          <polyline points="-2,-18 -14,-2 -20,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="-2,-18 12,-4 18,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Torso & Head with Upgradeable Helmet -->
+          <line x1="-2" y1="-18" x2="4" y2="-52" stroke="#111" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="5" cy="-65" r="11" fill="#111" />
+          <path id="arm-sword-helm" d="M-7,-68 Q5,-80 17,-68 L14,-64 L-6,-64 Z" fill="#d32f2f" opacity="0" />
+          <circle cx="9" cy="-66" r="1.8" fill="#fff" />
+          <!-- Back Guard Arm -->
+          <polyline points="2,-46 -14,-36 -8,-24" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Front Sword Arm -->
+          <polyline points="4,-46 18,-36 28,-46" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Sharp Metallic Sword (Upgrades with sword_blade) -->
+          <line x1="22" y1="-40" x2="31" y2="-49" stroke="#5d3210" stroke-width="4" stroke-linecap="round" />
+          <line id="arm-sword-guard" x1="25" y1="-52" x2="34" y2="-43" stroke="#90a4ae" stroke-width="3.5" stroke-linecap="round" />
+          <polygon id="arm-sword-blade" points="29,-47 56,-76 58,-68 33,-43" fill="url(#steelBlade)" stroke="#263238" stroke-width="1.5" />
+          <!-- Nameplate -->
+          <rect x="-44" y="18" width="88" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">SWORDWRATH</text>
+        </g>
+
+        <!-- 3. ARCHIDON (x = 465 — dengan DUA TANGAN JELAS menarik busur!) -->
+        <g transform="translate(465, 405)">
+          <ellipse cx="0" cy="14" rx="44" ry="12" fill="#8d969c" stroke="#455a64" stroke-width="2.5" />
+          <!-- Quiver & Feathered Arrows on Back -->
+          <g transform="rotate(-18 0 -40)">
+            <rect x="-16" y="-56" width="9" height="28" rx="2" fill="#6d3d18" stroke="#2c1708" stroke-width="1.8" />
+            <line x1="-13" y1="-56" x2="-13" y2="-66" stroke="#d4a017" stroke-width="2.5" />
+            <line x1="-9" y1="-56" x2="-9" y2="-65" stroke="#e0b238" stroke-width="2.5" />
+          </g>
+          <!-- Articulated Legs -->
+          <polyline points="-2,-18 -12,-2 -16,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="-2,-18 10,-2 15,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Torso & Head -->
+          <line x1="-2" y1="-18" x2="0" y2="-52" stroke="#111" stroke-width="7.5" stroke-linecap="round" />
+          <circle cx="0" cy="-65" r="11" fill="#111" />
+          <path id="arm-arch-hood" d="M-12,-67 Q0,-82 12,-68 L-10,-63 Z" fill="#2e7d32" stroke="#ffd54f" stroke-width="1.5" opacity="0" />
+          <circle cx="5" cy="-66" r="1.8" fill="#fff" />
+          <!-- Front Extended Arm Holding Bow -->
+          <polyline points="0,-46 18,-47 32,-46" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Back Bent Arm Drawing Bowstring -->
+          <polyline points="0,-46 -14,-38 -2,-46" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Upgradeable Bow, Pulled String & Arrow -->
+          <path id="arm-arch-bow" d="M22,-74 Q46,-46 22,-18" fill="none" stroke="#6d3d18" stroke-width="5" stroke-linecap="round" />
+          <polyline id="arm-arch-string" points="22,-74 -2,-46 22,-18" fill="none" stroke="#eceff1" stroke-width="1.6" />
+          <line x1="-2" y1="-46" x2="44" y2="-46" stroke="#222" stroke-width="2.5" />
+          <polygon points="46,-46 38,-50 38,-42" fill="#cfd8dc" />
+          <!-- Nameplate -->
+          <rect x="-40" y="18" width="80" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">ARCHIDON</text>
+        </g>
+
+        <!-- 4. SPEARTON (x = 615) -->
+        <g transform="translate(615, 405)">
+          <ellipse cx="0" cy="14" rx="46" ry="12" fill="#8d969c" stroke="#455a64" stroke-width="2.5" />
+          <!-- Sturdy Phalanx Legs -->
+          <polyline points="0,-20 -12,-3 -16,12" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,-20 12,-3 16,12" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Torso -->
+          <line x1="0" y1="-20" x2="0" y2="-56" stroke="#111" stroke-width="8.5" stroke-linecap="round" />
+          <!-- Spartan Helmet & Red Plume (Upgrades with spear_helmet) -->
+          <path id="arm-spear-plume" d="M-15,-74 Q0,-96 16,-74 Q6,-80 -15,-74 Z" fill="#d32f2f" stroke="#7f0000" stroke-width="1.5" />
+          <circle id="arm-spear-helm" cx="0" cy="-69" r="12" fill="#607d8b" stroke="#263238" stroke-width="2" />
+          <path d="M-6,-69 L8,-69 L8,-65 L-6,-65 Z" fill="#1a1a1a" />
+          <circle cx="4" cy="-67" r="1.6" fill="#fff" />
+          <!-- Left Arm Holding Round Spartan Shield (Upgrades with spear_shield) -->
+          <polyline points="-2,-48 -18,-42 -22,-34" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse id="arm-spear-shield" cx="-24" cy="-34" rx="14" ry="24" fill="#8d5524" stroke="#5d3210" stroke-width="3" />
+          <path d="M-30,-22 L-24,-44 L-18,-22" fill="none" stroke="#2b1708" stroke-width="2.8" stroke-linecap="round" />
+          <!-- Right Arm Gripping Tall Spear (Upgrades with spear_weapon) -->
+          <polyline points="2,-48 18,-44 26,-52" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <line id="arm-spear-shaft" x1="26" y1="-108" x2="26" y2="12" stroke="#5d3210" stroke-width="4.5" stroke-linecap="round" />
+          <polygon id="arm-spear-tip" points="26,-126 19,-104 33,-104" fill="url(#steelBlade)" stroke="#263238" stroke-width="1.5" />
+          <!-- Nameplate -->
+          <rect x="-40" y="18" width="80" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">SPEARTON</text>
+        </g>
+
+        <!-- 5. MAGIKILL (x = 770) -->
+        <g transform="translate(770, 405)">
+          <ellipse cx="0" cy="14" rx="44" ry="12" fill="#8d969c" stroke="#455a64" stroke-width="2.5" />
+          <!-- Legs + Wizard Robe Skirt -->
+          <polyline points="0,-18 -10,-2 -13,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="0,-18 10,-2 13,12" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path id="arm-magi-robe" d="M-12,-46 L12,-46 L18,-4 L-18,-4 Z" fill="#1b1426" stroke="#7b1fa2" stroke-width="2" />
+          <!-- Head & Pointed Wizard Hat (Upgrades with magikill_hat) -->
           <circle cx="0" cy="-64" r="11" fill="#111" />
-          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
-          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="-18" y1="-55" x2="22" y2="-35" stroke="#cfd8dc" stroke-width="4" />
+          <circle cx="4" cy="-65" r="1.8" fill="#e1bee7" />
+          <ellipse id="arm-magi-brim" cx="0" cy="-72" rx="18" ry="4.5" fill="#1a1224" stroke="#7b1fa2" stroke-width="1.5" />
+          <polygon id="arm-magi-hat" points="-13,-72 2,-106 13,-72" fill="#1a1224" stroke="#4a148c" stroke-width="1.8" />
+          <!-- Left Arm Conjuring Glowing Purple Orb -->
+          <polyline points="-4,-44 -20,-40 -26,-52" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="-28" cy="-58" r="8" fill="#ab47bc" opacity="0.45" />
+          <circle cx="-28" cy="-58" r="4.5" fill="#f3e5f5" />
+          <!-- Right Arm Holding Magic Staff (Upgrades with magikill_staff) -->
+          <polyline points="4,-44 18,-38 24,-48" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <line id="arm-magi-staff" x1="24" y1="-90" x2="24" y2="12" stroke="#4e2e16" stroke-width="4.5" stroke-linecap="round" />
+          <circle id="arm-magi-orb-glow" cx="24" cy="-94" r="9" fill="#ce93d8" opacity="0.45" />
+          <circle id="arm-magi-orb" cx="24" cy="-94" r="5.5" fill="#e040fb" stroke="#ffffff" stroke-width="1.5" />
+          <!-- Nameplate -->
+          <rect x="-40" y="18" width="80" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">MAGIKILL</text>
         </g>
 
-        <!-- 2. Swordwrath -->
-        <g transform="translate(410, 465)">
-          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
-          <circle cx="0" cy="-64" r="11" fill="#111" />
-          <path d="M-12,-66 Q0,-80 12,-66 Z" fill="#c62828" />
-          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
-          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="6" y1="-34" x2="46" y2="-62" stroke="#ffd54f" stroke-width="6" stroke-linecap="round" />
-        </g>
-
-        <!-- 3. Archidon -->
-        <g transform="translate(495, 465)">
-          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
-          <circle cx="0" cy="-64" r="11" fill="#111" />
-          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
-          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
-          <path d="M8,-68 Q34,-45 14,-18" fill="none" stroke="#4e342e" stroke-width="4" />
-          <line x1="8" y1="-68" x2="14" y2="-18" stroke="#222" stroke-width="1.5" />
-        </g>
-
-        <!-- 4. Spearton -->
-        <g transform="translate(592, 465)">
-          <ellipse cx="0" cy="14" rx="40" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
-          <circle cx="0" cy="-68" r="12" fill="#9e8746" />
-          <path d="M-16,-72 Q0,-96 18,-72 Z" fill="#c62828" />
-          <line x1="0" y1="-56" x2="0" y2="-22" stroke="#111" stroke-width="8" />
-          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
-          <ellipse cx="0" cy="-35" rx="22" ry="28" fill="#7c4717" stroke="#3e2723" stroke-width="3" />
-          <line x1="28" y1="-112" x2="28" y2="12" stroke="#5d4037" stroke-width="4" />
-          <polygon points="28,-126 22,-108 34,-108" fill="#cfd8dc" />
-        </g>
-
-        <!-- 5. Magikill -->
-        <g transform="translate(692, 465)">
-          <ellipse cx="0" cy="14" rx="38" ry="13" fill="#8d969c" stroke="#455a64" stroke-width="3" />
-          <circle cx="0" cy="-64" r="11" fill="#111" />
-          <polygon points="-16,-68 0,-102 16,-68" fill="#1b1b1b" />
-          <line x1="0" y1="-53" x2="0" y2="-22" stroke="#111" stroke-width="7" />
-          <line x1="0" y1="-22" x2="-12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="0" y1="-22" x2="12" y2="8" stroke="#111" stroke-width="6" />
-          <line x1="16" y1="-84" x2="16" y2="8" stroke="#3e2723" stroke-width="4" />
-          <circle cx="16" cy="-86" r="5" fill="#ce93d8" />
-        </g>
-
-        <!-- 6. Giant -->
-        <g transform="translate(795, 465)">
-          <circle cx="-38" cy="-125" r="22" fill="#0d0d0d" />
-          <line x1="-22" y1="-106" x2="10" y2="-45" stroke="#0d0d0d" stroke-width="18" stroke-linecap="round" />
-          <line x1="10" y1="-45" x2="-16" y2="14" stroke="#0d0d0d" stroke-width="15" stroke-linecap="round" />
-          <line x1="10" y1="-45" x2="36" y2="14" stroke="#0d0d0d" stroke-width="15" stroke-linecap="round" />
-          <line x1="-14" y1="-102" x2="42" y2="-142" stroke="#0d0d0d" stroke-width="18" stroke-linecap="round" />
-          <!-- Studs on club -->
-          <circle cx="28" cy="-136" r="3" fill="#fff" />
-          <circle cx="38" cy="-146" r="3" fill="#fff" />
-          <circle cx="46" cy="-134" r="3" fill="#fff" />
+        <!-- 6. GIANT (x = 945 — Stickman Raksasa memegang TONGKAT GADA KAYU, ganti model tiap upgrade!) -->
+        <g transform="translate(945, 405)">
+          <ellipse cx="0" cy="14" rx="58" ry="14" fill="#8d969c" stroke="#455a64" stroke-width="3" />
+          <!-- Massive Articulated Stickman Legs -->
+          <polyline points="-4,-38 -22,-10 -28,12" fill="none" stroke="#0d0d0d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="4,-38 22,-10 28,12" fill="none" stroke="#0d0d0d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Massive Stickman Torso & Head -->
+          <line x1="0" y1="-38" x2="-6" y2="-104" stroke="#0d0d0d" stroke-width="18" stroke-linecap="round" />
+          <circle cx="-12" cy="-126" r="20" fill="#0d0d0d" />
+          <path id="arm-giant-eye" d="M-22,-129 L-12,-125 L-22,-123 Z" fill="#ffffff" />
+          <!-- Left Muscular Arm Clenched at Side -->
+          <polyline points="-10,-94 -38,-72 -34,-42" fill="none" stroke="#0d0d0d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Right Muscular Arm Holding Wooden Club Handle -->
+          <polyline points="2,-94 26,-78 36,-98" fill="none" stroke="#0d0d0d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- SEPARATE MASSIVE CLUB (Upgrades Lv 0 wood -> Lv 1 banded -> Lv 2 spiked -> Lv 3 obsidian-gold!) -->
+          <g id="arm-giant-club-group" transform="translate(36, -98) rotate(-32)">
+            <rect x="-6" y="-8" width="12" height="32" rx="4" fill="#5c3312" stroke="#241204" stroke-width="2" />
+            <path id="arm-giant-club-body" d="M-7,-6 L-17,-82 Q0,-94 17,-82 L7,-6 Z" fill="url(#woodClub)" stroke="#241204" stroke-width="2.5" />
+            <rect id="arm-giant-club-band" x="-14" y="-68" width="28" height="9" rx="2" fill="#546e7a" stroke="#263238" stroke-width="1.5" opacity="0" />
+            <g id="arm-giant-club-spikes" opacity="0">
+              <polygon points="-15,-64 -26,-67 -14,-59" fill="#cfd8dc" stroke="#263238" stroke-width="1.2" />
+              <polygon points="15,-64 26,-67 14,-59" fill="#cfd8dc" stroke="#263238" stroke-width="1.2" />
+              <polygon points="-12,-44 -22,-46 -11,-39" fill="#cfd8dc" stroke="#263238" stroke-width="1.2" />
+              <polygon points="12,-44 22,-46 11,-39" fill="#cfd8dc" stroke="#263238" stroke-width="1.2" />
+              <polygon points="-4,-87 0,-100 4,-87" fill="#cfd8dc" stroke="#263238" stroke-width="1.2" />
+            </g>
+          </g>
+          <!-- Nameplate -->
+          <rect x="-38" y="18" width="76" height="16" rx="4" fill="#3a240e" stroke="#b5822a" stroke-width="1.5" />
+          <text x="0" y="30" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="10.5" fill="#fff3d1">GIANT</text>
         </g>
       </svg>
 
@@ -347,7 +483,7 @@
         </div>
       </div>
 
-      <!-- 14 Interactive Upgrade Slot Boxes -->
+      <!-- 14 Interactive Upgrade Slot Boxes (Cleanly Placed Outside & Below Units) -->
       <div id="armory-slots-layer" class="armory-slots-layer"></div>
     </div>
   </section>
@@ -355,51 +491,129 @@
   <!-- SCREEN 3: CAMPAIGN MAP (sesuai SS 3) -->
   <section id="screen-campaign" class="screen hidden">
     <div class="stage-frame campaign-map-scene">
-      <!-- Illustrated Inamorta Map SVG -->
-      <svg class="scene-bg" viewBox="0 0 1100 620" preserveAspectRatio="none">
-        <!-- Ocean & Clouds -->
-        <rect width="1100" height="620" fill="#a9cef4" />
-        <path d="M0,0 L120,0 Q150,95 95,180 Q155,250 115,345 Q170,455 110,620 L0,620 Z" fill="#ffffff" />
-        <path d="M970,0 L1100,0 L1100,620 L760,620 Q805,530 855,465 Q955,390 990,260 Q950,120 970,0 Z" fill="#ffffff" />
+      <!-- Segmented Puzzle-Piece Inamorta Continent Map SVG -->
+      <svg class="scene-bg map-svg" viewBox="0 0 1100 620" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="mapOcean" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6fa8dc" />
+            <stop offset="50%" stop-color="#8ec0ea" />
+            <stop offset="100%" stop-color="#5d94c7" />
+          </linearGradient>
+          <linearGradient id="gradDesert" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f6d28b" />
+            <stop offset="100%" stop-color="#d49c52" />
+          </linearGradient>
+          <linearGradient id="gradIce" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2f8ff" />
+            <stop offset="100%" stop-color="#b9d6f2" />
+          </linearGradient>
+          <linearGradient id="gradNoMans" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#9e957d" />
+            <stop offset="100%" stop-color="#766d58" />
+          </linearGradient>
+          <linearGradient id="gradWestwind" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c9a87c" />
+            <stop offset="100%" stop-color="#9e7a52" />
+          </linearGradient>
+          <linearGradient id="gradArchidons" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8eb06e" />
+            <stop offset="100%" stop-color="#608046" />
+          </linearGradient>
+          <linearGradient id="gradSwordwrath" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c4ab76" />
+            <stop offset="100%" stop-color="#997f4c" />
+          </linearGradient>
+          <linearGradient id="gradSpeartons" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#a8b86b" />
+            <stop offset="100%" stop-color="#75873e" />
+          </linearGradient>
+          <linearGradient id="gradMagikill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#a99cb8" />
+            <stop offset="100%" stop-color="#78688c" />
+          </linearGradient>
+          <linearGradient id="gradPertland" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#9fb378" />
+            <stop offset="100%" stop-color="#6e824c" />
+          </linearGradient>
+          <linearGradient id="gradOrder" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#77ba59" />
+            <stop offset="100%" stop-color="#488532" />
+          </linearGradient>
+          <filter id="pieceShadow" x="-8%" y="-8%" width="118%" height="122%">
+            <feDropShadow dx="0" dy="6" stdDeviation="3.5" flood-color="#1e2d3d" flood-opacity="0.48" />
+          </filter>
+        </defs>
 
-        <!-- Desert (Top Left) -->
-        <path d="M125,0 L465,0 L435,145 L350,230 L215,190 L135,115 Z" fill="#f5d29c" stroke="#5b4d37" stroke-width="3" />
-        <!-- Ice Hills (Top Center) -->
-        <path d="M465,0 L595,0 L585,155 L485,165 L435,145 Z" fill="#e1ecf7" stroke="#5b4d37" stroke-width="3" />
-        <!-- No Man's Land -->
-        <path d="M435,145 L585,155 L610,205 L530,260 L350,230 Z" fill="#b3ae91" stroke="#5b4d37" stroke-width="3" />
-        <!-- Westwind -->
-        <path d="M215,190 L350,230 L500,265 L470,425 L355,385 L220,320 L165,280 Z" fill="#bfb79a" stroke="#5b4d37" stroke-width="3" />
-        <!-- Archidons -->
-        <path d="M625,75 L790,100 L895,195 L965,255 L930,305 L820,250 L625,135 Z" fill="#a8a082" stroke="#5b4d37" stroke-width="3" />
-        <!-- Swordwrath -->
-        <path d="M625,135 L820,250 L870,340 L760,365 L600,245 Z" fill="#b8b090" stroke="#5b4d37" stroke-width="3" />
-        <!-- Speartons (Green) -->
-        <path d="M655,275 L790,340 L760,430 L585,430 Z" fill="#92b956" stroke="#5b4d37" stroke-width="3" />
-        <!-- Magikill -->
-        <path d="M500,265 L600,245 L655,275 L585,430 L470,425 Z" fill="#bfb799" stroke="#5b4d37" stroke-width="3" />
-        <!-- Pertland -->
-        <path d="M470,425 L760,430 L740,560 L640,590 L510,510 Z" fill="#b0a888" stroke="#5b4d37" stroke-width="3" />
+        <!-- Stylized Ocean & Subtle Wave Lines -->
+        <rect width="1100" height="620" fill="url(#mapOcean)" />
+        <g stroke="#ffffff" stroke-width="2" opacity="0.22" fill="none">
+          <path d="M55,140 Q85,130 115,140 T175,140" />
+          <path d="M40,390 Q70,380 100,390 T160,390" />
+          <path d="M180,530 Q220,518 260,530 T340,530" />
+          <path d="M870,115 Q905,105 940,115 T1010,115" />
+          <path d="M830,520 Q870,510 910,520 T990,520" />
+        </g>
 
-        <!-- Rivers -->
-        <path d="M615,115 Q685,180 745,220 Q795,260 765,335 Q815,355 865,335" fill="none" stroke="#9bc6ee" stroke-width="10" stroke-linecap="round" />
+        <!-- Decorative Compass Rose (Bottom Left Ocean) -->
+        <g transform="translate(145, 455)" opacity="0.38" stroke="#1b3552" fill="#e8f3ff">
+          <circle cx="0" cy="0" r="38" fill="none" stroke-width="2" />
+          <polygon points="0,-46 8,-8 46,0 8,8 0,46 -8,8 -46,0 -8,-8" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="6" fill="#1b3552" />
+        </g>
+
+        <!-- Segmented Jigsaw-Piece Territories -->
+        <g filter="url(#pieceShadow)">
+          <!-- 10. Desert (Top Left - Final Stage) -->
+          <path id="region-desert" class="map-region" d="M120,24 L436,18 L412,150 L338,224 L196,192 L126,120 Z" fill="url(#gradDesert)" />
+          <!-- 9. Ice Hills (Top Center) -->
+          <path id="region-icehills" class="map-region" d="M454,18 L614,22 L602,152 L486,162 L430,144 Z" fill="url(#gradIce)" />
+          <!-- 8. No Man's Land (Upper Center-Left) -->
+          <path id="region-nomansland" class="map-region" d="M424,162 L492,178 L600,168 L618,220 L534,274 L358,240 Z" fill="url(#gradNoMans)" />
+          <!-- 7. Westwind (Mid Left) -->
+          <path id="region-westwind" class="map-region" d="M196,210 L344,248 L488,284 L462,424 L344,404 L214,344 L162,286 Z" fill="url(#gradWestwind)" />
+          <!-- 2. Archidons (Upper Right) -->
+          <path id="region-archidons" class="map-region" d="M634,68 L792,88 L908,176 L880,236 L776,222 L630,144 Z" fill="url(#gradArchidons)" />
+          <!-- 3. Swordwrath (Mid Right) -->
+          <path id="region-swordwrath" class="map-region" d="M630,160 L776,236 L856,288 L814,342 L674,316 L608,242 Z" fill="url(#gradSwordwrath)" />
+          <!-- 1. Order Outpost (Far Right Homeland) -->
+          <path id="region-order" class="map-region" d="M894,196 L992,238 L1012,312 L942,354 L848,322 L878,256 Z" fill="url(#gradOrder)" />
+          <!-- 4. Speartons (Lower Mid Right) -->
+          <path id="region-speartons" class="map-region" d="M668,332 L818,354 L792,438 L610,432 L638,366 Z" fill="url(#gradSpeartons)" />
+          <!-- 5. Magikill (Center) -->
+          <path id="region-magikill" class="map-region" d="M506,286 L598,256 L648,318 L596,428 L478,424 Z" fill="url(#gradMagikill)" />
+          <!-- 6. Pertland (Bottom Center) -->
+          <path id="region-pertland" class="map-region" d="M484,444 L778,452 L750,564 L644,592 L506,522 Z" fill="url(#gradPertland)" />
+        </g>
+
+        <!-- Subtle Biome Terrain Details -->
+        <g pointer-events="none" opacity="0.45">
+          <path d="M175,92 Q215,72 255,92 M245,148 Q295,126 345,148" fill="none" stroke="#996426" stroke-width="3" stroke-linecap="round" />
+          <polygon points="485,82 508,42 532,82" fill="#ffffff" stroke="#5b7fa3" stroke-width="2" />
+          <polygon points="528,88 552,48 576,88" fill="#ffffff" stroke="#5b7fa3" stroke-width="2" />
+          <polygon points="695,126 704,104 713,126" fill="#2e4f1e" />
+          <polygon points="716,134 725,112 734,134" fill="#2e4f1e" />
+          <polygon points="776,162 785,140 794,162" fill="#2e4f1e" />
+          <ellipse cx="482" cy="222" rx="14" ry="7" fill="#524a3a" />
+          <ellipse cx="535" cy="212" rx="10" ry="5" fill="#524a3a" />
+          <polygon points="546,356 552,324 558,356" fill="#3c2854" />
+          <polygon points="564,364 570,334 576,364" fill="#3c2854" />
+        </g>
 
         <!-- Dynamic Dotted Campaign Path (muncul bertahap saat stage selesai) -->
-        <g id="map-paths-layer"></g>
+        <g id="map-paths-layer" pointer-events="none"></g>
 
-        <!-- Territory Labels -->
-        <g font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="18" fill="#1e1810">
-          <text x="305" y="75">Desert</text>
-          <text x="488" y="95">Ice Hills</text>
-          <text x="425" y="176" font-size="15">No Man's</text>
-          <text x="442" y="194" font-size="15">Land</text>
-          <text x="308" y="284">Westwind</text>
-          <text x="705" y="146">Archidons</text>
-          <text x="638" y="226">Swordwrath</text>
-          <text x="650" y="335">Speartons</text>
-          <text x="502" y="346">Magikill</text>
-          <text x="622" y="512">Pertland</text>
-          <text x="888" y="275" font-size="16">Order</text>
+        <!-- Crisp Territory Labels -->
+        <g class="map-labels" pointer-events="none" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#1e150b" stroke="#fff7e2" stroke-width="3" paint-order="stroke fill">
+          <text x="242" y="78" font-size="19">DESERT</text>
+          <text x="488" y="132">Ice Hills</text>
+          <text x="415" y="200" font-size="14">No Man's Land</text>
+          <text x="278" y="310">Westwind</text>
+          <text x="720" y="152">Archidons</text>
+          <text x="668" y="246">Swordwrath</text>
+          <text x="688" y="406">Speartons</text>
+          <text x="514" y="346">Magikill</text>
+          <text x="606" y="528">Pertland</text>
+          <text x="900" y="302">Order</text>
         </g>
       </svg>
 
@@ -536,7 +750,7 @@
 
           <div class="v-center-pill">
             <strong id="control-unit-name">Unit</strong>
-            <button id="btn-release-unit">Lepas (Q)</button>
+            <button id="btn-release-unit">Lepas (Esc)</button>
           </div>
 
           <div class="v-right-actions">

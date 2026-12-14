@@ -1,14 +1,14 @@
-// Advanced Adaptive RTS AI (Layered Architecture: Macro Phase + Opponent Modeling + Tactical Micro + DDA)
+// Authentic & Fair Adaptive RTS AI (Respects Real Gold Economy, Training Queue, and Territory Rosters)
 class EnemyAI {
   constructor(game, config) {
     this.game = game;
     this.config = config || {};
-    this.decisionTimer = 1.1;
+    this.decisionTimer = 1.2;
     this.phase = 'opening'; // 'opening' | 'mid' | 'late'
-    this.phaseLabel = 'Fase 1: Ekonomi';
+    this.phaseLabel = 'AI: Pembukaan (Ekonomi)';
     this.aggression = 1.0;
     this.waveCount = 0;
-    this.waveCooldown = 14;
+    this.waveCooldown = 18;
     this.retreatCooldown = 0;
 
     // Endless Deads (Day-Z) state
@@ -28,39 +28,37 @@ class EnemyAI {
     if (this.retreatCooldown > 0) this.retreatCooldown -= dt;
     this.waveCooldown -= dt;
 
-    // 1. Evolve AI Game Phase & Adaptive Difficulty over match time
+    // 1. Evolve AI Game Phase over match time (fair pacing: no early Giant rushes!)
     const elapsed = this.game.stats.time;
     if (elapsed < 45) {
       this.phase = 'opening';
       this.phaseLabel = 'AI: Pembukaan (Ekonomi)';
-    } else if (elapsed < 115) {
+    } else if (elapsed < 110) {
       this.phase = 'mid';
-      this.phaseLabel = 'AI: Mid-Game (Counter)';
+      this.phaseLabel = 'AI: Mid-Game (Formasi)';
     } else {
       this.phase = 'late';
-      this.phaseLabel = 'AI: Late-Game (Elite Push)';
+      this.phaseLabel = 'AI: Late-Game (Serbuan)';
     }
 
     this.decisionTimer -= dt;
     if (this.decisionTimer <= 0) {
-      // Dynamic Difficulty Adjustment (DDA): faster decisions as match progresses or if player dominates
       const dda = this.computeDDA();
-      this.decisionTimer = Math.max(0.55, 1.35 - (elapsed / 260) - dda * 0.25);
+      this.decisionTimer = Math.max(0.7, 1.45 - (elapsed / 280) - dda * 0.2);
 
       this.decideBuildOrder(dda);
       this.decideTactics(dda);
     }
   }
 
-  // Dynamic Difficulty Adjustment: measures player advantage to keep AI evolving & competitive
   computeDDA() {
     const g = this.game;
     const pPower = this.estimateArmyPower('player');
     const ePower = this.estimateArmyPower('enemy');
     const statueLead = (g.playerStatue.hp / g.playerStatue.maxHp) - (g.enemyStatue.hp / g.enemyStatue.maxHp);
     const powerLead = (pPower - ePower) / Math.max(200, pPower + ePower);
-    const score = Math.max(-0.3, Math.min(0.8, statueLead * 0.6 + powerLead * 0.7));
-    this.aggression = 1 + Math.max(0, score) * 0.45;
+    const score = Math.max(-0.25, Math.min(0.65, statueLead * 0.5 + powerLead * 0.6));
+    this.aggression = 1 + Math.max(0, score) * 0.35;
     return score;
   }
 
@@ -71,7 +69,6 @@ class EnemyAI {
       .reduce((sum, u) => sum + (weights[u.type] || 40) * (0.4 + 0.6 * (u.hp / u.maxHp)), 0);
   }
 
-  // Opponent Modeling: inspects player's army to choose counter units
   analyzePlayerComposition() {
     const pUnits = this.game.units.filter(u => !u.dead && u.team === 'player');
     const counts = { miner: 0, swordwrath: 0, archidon: 0, spearton: 0, magikill: 0, giant: 0 };
@@ -84,70 +81,90 @@ class EnemyAI {
   decideBuildOrder(dda) {
     const g = this.game;
     const enemyUnits = g.units.filter(u => !u.dead && u.team === 'enemy');
-    const enemyPop = enemyUnits.reduce((sum, u) => sum + u.pop, 0);
+    const enemyPop = g.getTeamPop('enemy');
     if (enemyPop >= MAX_POP - 1) return;
+    if (g.enemyTrainQueue.length >= 4) return; // Don't over-queue blindly
 
     const allowed = this.config.allowedEnemyUnits || ['miner', 'swordwrath', 'archidon', 'spearton', 'magikill', 'giant'];
-    const miners = enemyUnits.filter(u => u.type === 'miner').length;
-    const desiredMiners = this.phase === 'opening' ? 4 : (this.phase === 'mid' ? 6 : 7);
-
-    // Priority 1: Strong economy (unless base is actively under attack right now)
-    const baseThreat = g.units.some(u => !u.dead && u.team === 'player' && u.x > g.enemyStatue.x - 450);
-    if (!baseThreat && miners < desiredMiners && g.enemyGold >= UNIT_DEFS.miner.cost && allowed.includes('miner')) {
-      g.spawnEnemyUnit('miner');
-      return;
-    }
-
     const combatPool = allowed.filter(u => u !== 'miner');
     if (combatPool.length === 0) return;
 
+    const queuedMiners = g.enemyTrainQueue.filter(q => q.type === 'miner').length;
+    const miners = enemyUnits.filter(u => u.type === 'miner').length + queuedMiners;
+
+    // Expensive-only territories (Magikill / Giant) need a stronger Miner economy first (up to 6-8 miners)
+    const isHighCostNation = combatPool.every(t => UNIT_DEFS[t].cost >= 1000);
+    const desiredMiners = isHighCostNation
+      ? (this.phase === 'opening' ? 6 : 8)
+      : (this.phase === 'opening' ? 4 : (this.phase === 'mid' ? 6 : 7));
+
+    // Priority 1: Build real Miner economy (just like a real player!)
+    const baseThreat = g.units.some(u => !u.dead && u.team === 'player' && u.x > g.enemyStatue.x - 440);
+    if (!baseThreat && miners < desiredMiners && g.enemyGold >= UNIT_DEFS.miner.cost && allowed.includes('miner')) {
+      g.queueTeamUnit('enemy', 'miner');
+      return;
+    }
+
+    // Fair Gold Range Filter: on mixed-unit stages (Ice Hills / Desert), never save/rush Giant or Magikill in early opening phase!
+    let eligiblePool = combatPool;
+    if (combatPool.length > 2) {
+      if (this.phase === 'opening') {
+        const earlyUnits = combatPool.filter(t => UNIT_DEFS[t].cost <= 500);
+        if (earlyUnits.length > 0) eligiblePool = earlyUnits;
+      } else if (this.phase === 'mid') {
+        const midUnits = combatPool.filter(t => UNIT_DEFS[t].cost <= 1200);
+        if (midUnits.length > 0) eligiblePool = midUnits;
+      }
+    }
+
+    // Score eligible units using territory composition + counter-building
     const pComp = this.analyzePlayerComposition();
     const scores = {};
-    for (const type of combatPool) scores[type] = 10;
+    for (const type of eligiblePool) scores[type] = 15;
 
-    // Phase-based strategic build order
     if (this.phase === 'opening') {
       if (scores.swordwrath !== undefined) scores.swordwrath += 26;
-      if (scores.archidon !== undefined) scores.archidon += 14;
+      if (scores.archidon !== undefined) scores.archidon += 20;
     } else if (this.phase === 'mid') {
-      if (scores.spearton !== undefined) scores.spearton += 20;
+      if (scores.spearton !== undefined) scores.spearton += 22;
       if (scores.archidon !== undefined) scores.archidon += 22;
-      if (scores.swordwrath !== undefined) scores.swordwrath += 12;
+      if (scores.swordwrath !== undefined) scores.swordwrath += 14;
+      if (scores.magikill !== undefined) scores.magikill += 16;
     } else {
-      // Late-game deathball tech-up
-      if (scores.giant !== undefined) scores.giant += 34;
-      if (scores.magikill !== undefined) scores.magikill += 32;
+      if (scores.giant !== undefined) scores.giant += 28;
+      if (scores.magikill !== undefined) scores.magikill += 28;
       if (scores.spearton !== undefined) scores.spearton += 24;
+      if (scores.archidon !== undefined) scores.archidon += 18;
     }
 
-    // Counter-building against player's current army!
+    // Counter-building against player's current army (only within this territory's allowed units)
     if (pComp.swordwrath >= 3) {
-      if (scores.archidon !== undefined) scores.archidon += 25;
+      if (scores.archidon !== undefined) scores.archidon += 22;
       if (scores.spearton !== undefined) scores.spearton += 18;
-      if (scores.magikill !== undefined) scores.magikill += 22;
+      if (scores.magikill !== undefined) scores.magikill += 20;
     }
     if (pComp.archidon >= 3) {
-      if (scores.spearton !== undefined) scores.spearton += 30; // Shield blocks arrows
-      if (scores.swordwrath !== undefined) scores.swordwrath += 18; // Fast gap closer
+      if (scores.spearton !== undefined) scores.spearton += 28;
+      if (scores.swordwrath !== undefined) scores.swordwrath += 18;
     }
     if (pComp.spearton >= 2) {
-      if (scores.magikill !== undefined) scores.magikill += 34; // Magic ignores shields
-      if (scores.giant !== undefined) scores.giant += 26; // Knockback breaks phalanx
+      if (scores.magikill !== undefined) scores.magikill += 30;
+      if (scores.giant !== undefined) scores.giant += 24;
     }
     if (pComp.giant >= 1 || pComp.magikill >= 1) {
-      if (scores.archidon !== undefined) scores.archidon += 24;
-      if (scores.giant !== undefined) scores.giant += 22;
+      if (scores.archidon !== undefined) scores.archidon += 22;
+      if (scores.giant !== undefined) scores.giant += 18;
     }
 
-    // Nation signature preference
+    // Territory signature preference
     if (this.config.preferredUnit && scores[this.config.preferredUnit] !== undefined) {
-      scores[this.config.preferredUnit] += 14;
+      scores[this.config.preferredUnit] += 18;
     }
 
-    // Pick highest utility unit (with slight organic randomness)
-    let chosen = combatPool[0];
+    // Pick highest utility unit from affordable or next-save target
+    let chosen = eligiblePool[0];
     let bestScore = -1;
-    for (const type of combatPool) {
+    for (const type of eligiblePool) {
       const s = scores[type] + Math.random() * 12;
       if (s > bestScore) {
         bestScore = s;
@@ -156,14 +173,17 @@ class EnemyAI {
     }
 
     const def = UNIT_DEFS[chosen];
-    // Late-game AI adapts unit strength subtly as match drags on
-    const lateScale = this.phase === 'late' ? (1.08 + Math.max(0, dda) * 0.14) : (this.phase === 'mid' ? 1.03 : 1.0);
-
+    // Queue unit through the SAME training queue & gold cost as the player!
     if (g.enemyGold >= def.cost && enemyPop + def.pop <= MAX_POP) {
-      g.spawnEnemyUnit(chosen, false, { statScale: lateScale });
-    } else if (baseThreat && g.enemyGold >= UNIT_DEFS.swordwrath.cost && combatPool.includes('swordwrath')) {
-      // Emergency cheap defender when base is attacked
-      g.spawnEnemyUnit('swordwrath', false, { statScale: lateScale });
+      g.queueTeamUnit('enemy', chosen);
+    } else if (baseThreat) {
+      // Emergency defense: train cheapest affordable combat unit in this territory's pool
+      const cheapest = [...eligiblePool]
+        .sort((a, b) => UNIT_DEFS[a].cost - UNIT_DEFS[b].cost)
+        .find(t => g.enemyGold >= UNIT_DEFS[t].cost && enemyPop + UNIT_DEFS[t].pop <= MAX_POP);
+      if (cheapest) {
+        g.queueTeamUnit('enemy', cheapest);
+      }
     }
   }
 
@@ -175,13 +195,15 @@ class EnemyAI {
     const ratio = enemyPower / Math.max(120, playerPower);
     const playerNearEnemyBase = g.units.some(u => !u.dead && u.team === 'player' && u.x > g.enemyStatue.x - 540);
 
-    // Classic Stick War: Emergency Last-Stand Reinforcement at 45% Statue HP
-    if (!g.enemyStatue.reinforcementTriggered && g.enemyStatue.hp < g.enemyStatue.maxHp * 0.45) {
+    // Classic Stick War: Emergency Last-Stand Reinforcement at 35% Enemy Statue HP (using territory's authentic units)
+    if (!g.enemyStatue.reinforcementTriggered && g.enemyStatue.hp < g.enemyStatue.maxHp * 0.35) {
       g.enemyStatue.reinforcementTriggered = true;
       g.notify('⚠️ Musuh memanggil Pasukan Bantuan Terakhir!', '#ff7043');
+      SFX.reinforcements();
       const allowed = (this.config.allowedEnemyUnits || ['swordwrath', 'archidon', 'spearton']).filter(u => u !== 'miner');
-      for (let i = 0; i < 5; i++) {
-        g.spawnEnemyUnit(allowed[i % allowed.length], true, { statScale: 1.12 });
+      const count = allowed.every(t => UNIT_DEFS[t].cost >= 1200) ? 2 : 4;
+      for (let i = 0; i < count; i++) {
+        g.spawnEnemyUnit(allowed[i % allowed.length], true);
       }
       g.enemyStance = 'attack';
       return;
@@ -189,8 +211,7 @@ class EnemyAI {
 
     // Immediate Base Defense
     if (playerNearEnemyBase) {
-      // If critically outnumbered near statue, garrison to fire Castle Archidons, else counter-attack!
-      if (enemyCombat.length <= 2 && g.units.some(u => !u.dead && u.team === 'enemy' && u.type === 'archidon')) {
+      if (enemyCombat.length <= 1 && g.units.some(u => !u.dead && u.team === 'enemy' && u.type === 'archidon')) {
         g.enemyStance = 'garrison';
       } else {
         g.enemyStance = 'attack';
@@ -199,19 +220,21 @@ class EnemyAI {
     }
 
     // Tactical Retreat & Regroup if losing a midfield clash
-    if (g.enemyStance === 'attack' && ratio < 0.65 && enemyCombat.length < 7 && this.retreatCooldown <= 0) {
+    if (g.enemyStance === 'attack' && ratio < 0.65 && enemyCombat.length < 6 && this.retreatCooldown <= 0) {
       g.enemyStance = 'defend';
       this.retreatCooldown = 10;
       return;
     }
 
     // Coordinated Push when army advantage is strong OR wave timer ready
-    const minSquad = this.phase === 'opening' ? 3 : (this.phase === 'mid' ? 5 : 6);
-    if (enemyCombat.length >= minSquad && (ratio >= 1.02 || this.waveCooldown <= 0 || enemyCombat.length >= 12)) {
+    const allowedCombat = (this.config.allowedEnemyUnits || ['swordwrath']).filter(u => u !== 'miner');
+    const isHeavyOnly = allowedCombat.every(t => UNIT_DEFS[t].cost >= 1000);
+    const minSquad = isHeavyOnly ? 1 : (this.phase === 'opening' ? 3 : (this.phase === 'mid' ? 5 : 6));
+    if (enemyCombat.length >= minSquad && (ratio >= 1.0 || this.waveCooldown <= 0 || enemyCombat.length >= 12)) {
       this.waveCount++;
-      this.waveCooldown = Math.max(12, 24 - this.waveCount * 1.4 - Math.max(0, dda) * 4);
+      this.waveCooldown = Math.max(14, 24 - this.waveCount * 1.2 - Math.max(0, dda) * 3);
       g.enemyStance = 'attack';
-    } else if (enemyCombat.length <= 2) {
+    } else if (enemyCombat.length === 0) {
       g.enemyStance = 'defend';
     }
   }

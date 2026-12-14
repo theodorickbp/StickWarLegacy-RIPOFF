@@ -372,25 +372,34 @@ html, body {
 
 .upg-slot {
   position: absolute;
-  width: 4.1%;
-  aspect-ratio: 1 / 1;
+  width: 5.8%;
+  min-width: 58px;
+  height: 11.2%;
+  min-height: 56px;
   transform: translate(-50%, -50%);
-  background: #332510;
-  border: 3px solid #1c1306;
-  border-radius: 7px;
+  background: linear-gradient(180deg, #3c2b16 0%, #24190c 100%);
+  border: 2.5px solid #8a642c;
+  border-radius: 9px;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
   transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
 }
 
 .upg-slot:hover {
-  transform: translate(-50%, -50%) scale(1.12);
+  transform: translate(-50%, -50%) scale(1.09);
+  border-color: #ffd54f;
 }
 
 .upg-slot.selected {
   border-color: #29e8ff;
-  box-shadow: 0 0 0 3px rgba(41, 232, 255, 0.55), 0 0 14px #29e8ff;
+  box-shadow: 0 0 0 3px rgba(41, 232, 255, 0.55), 0 0 16px #29e8ff;
 }
 
 .upg-slot.maxed {
@@ -402,8 +411,50 @@ html, body {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(180deg, #3c9bff 0%, #1558d6 100%);
+  background: linear-gradient(180deg, rgba(60, 155, 255, 0.72) 0%, rgba(21, 88, 214, 0.85) 100%);
   transition: height 0.2s ease;
+  z-index: 0;
+}
+
+.upg-icon {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(0.95rem, 1.5vw, 1.3rem);
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+.upg-label {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(0.56rem, 0.75vw, 0.7rem);
+  font-weight: 900;
+  color: #fff6dc;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+.upg-pips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 3px;
+  margin-top: 1px;
+}
+
+.upg-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.upg-pip.filled {
+  background: #40e0ff;
+  border-color: #ffffff;
+  box-shadow: 0 0 4px #40e0ff;
 }
 
 /* ================= CAMPAIGN MAP SCREEN (SS 3) ================= */
@@ -452,30 +503,85 @@ html, body {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
 }
 
+.map-region {
+  stroke: #3f2d18;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  transition: filter 0.2s ease, stroke 0.2s ease, transform 0.2s ease, opacity 0.25s ease;
+  cursor: pointer;
+}
+
+.map-region.locked-region {
+  filter: grayscale(0.45) brightness(0.84);
+  cursor: not-allowed;
+}
+
+.map-region.unlocked-region:hover {
+  filter: brightness(1.12) saturate(1.12);
+  stroke: #ffd54f;
+  stroke-width: 5;
+}
+
+.map-region.selected-region {
+  stroke: #ffeb3b;
+  stroke-width: 5.5;
+  filter: brightness(1.14) drop-shadow(0 0 8px rgba(255, 235, 59, 0.7));
+}
+
+.map-region.conquered {
+  fill: #6db84b !important;
+  stroke: #1f5c1a;
+  stroke-width: 4.5;
+}
+
+.map-region.conquered.selected-region {
+  stroke: #ffeb3b;
+  stroke-width: 5.5;
+}
+
 .map-nodes-layer {
   position: absolute;
   inset: 0;
   z-index: 8;
+  pointer-events: none;
 }
 
 .map-node {
+  pointer-events: auto;
   position: absolute;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 3px solid #2b1506;
   cursor: pointer;
-  transition: transform 0.14s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.78rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  transition: transform 0.14s, box-shadow 0.14s;
 }
 
 .map-node.unlocked {
-  background: #e5251a;
-  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.55);
+  background: radial-gradient(circle at 35% 30%, #ff5252, #d50000);
+  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.65);
+}
+
+.map-node.current-target {
+  animation: pulseTarget 1.4s infinite;
+}
+
+@keyframes pulseTarget {
+  0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.85), 0 0 0 3px rgba(255, 213, 79, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(255, 82, 82, 0), 0 0 0 3px rgba(255, 213, 79, 0.9); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0), 0 0 0 3px rgba(255, 213, 79, 0.7); }
 }
 
 .map-node.completed {
-  background: #2ecc40;
+  background: radial-gradient(circle at 35% 30%, #69f0ae, #1b8a2f);
 }
 
 .map-node.locked {
@@ -485,7 +591,7 @@ html, body {
 }
 
 .map-node:hover:not(.locked) {
-  transform: translate(-50%, -50%) scale(1.25);
+  transform: translate(-50%, -50%) scale(1.22);
 }
 
 .crown-flag {

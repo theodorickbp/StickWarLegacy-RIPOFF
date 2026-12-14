@@ -35,6 +35,61 @@ class SoundFX {
     osc.stop(now + duration);
   }
 
+  playBrassNote(freq, startOffset, duration, volume = 0.09, endFreq = null) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + startOffset;
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 0.5, now); // warm sub-octave brass body
+    if (endFreq !== null) {
+      osc1.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * 0.5), now + duration);
+    }
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 3.8, now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 2.1, now + duration);
+    filter.Q.value = 2.2;
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.035);
+    gain.gain.setValueAtTime(volume * 0.85, now + Math.max(0.05, duration - 0.08));
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.02);
+    osc2.stop(now + duration + 0.02);
+  }
+
+  speakCommand(text, pitch = 0.85, rate = 1.1) {
+    if (this.muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.pitch = pitch;
+      utter.rate = rate;
+      utter.volume = 0.65;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      // Non-blocking fallback when speech synthesis is unavailable
+    }
+  }
+
   playNoise(duration, volume = 0.08, filterFreq = 1200) {
     const ctx = this.ensureCtx();
     if (!ctx) return;
@@ -90,15 +145,35 @@ class SoundFX {
     this.playNoise(0.22, 0.1, 320);
   }
 
+  // Authentic Stick War: Legacy Stance Command Sounds (Attack / Defend / Garrison-Retreat)
   horn(stance) {
     if (stance === 'attack') {
-      this.playTone(220, 0.18, 'sawtooth', 0.07, 220);
-      setTimeout(() => this.playTone(330, 0.32, 'sawtooth', 0.08, 330), 150);
+      // Rising 3-note battle charge war horn + drum thump + command call
+      this.playTone(90, 0.18, 'sine', 0.12, 42);
+      this.playBrassNote(261.6, 0.0, 0.15, 0.09);   // C4
+      this.playBrassNote(329.6, 0.14, 0.15, 0.10);  // E4
+      this.playBrassNote(392.0, 0.28, 0.42, 0.11, 415); // G4 battle swell
+      this.speakCommand('Attack!', 0.78, 1.15);
     } else if (stance === 'defend') {
-      this.playTone(260, 0.25, 'triangle', 0.07, 260);
+      // Steady shield-wall formation horn + metallic shield clank + command call
+      this.playNoise(0.11, 0.09, 2600);
+      this.playTone(540, 0.09, 'square', 0.045, 340);
+      this.playBrassNote(293.7, 0.03, 0.20, 0.09);  // D4
+      this.playBrassNote(293.7, 0.24, 0.32, 0.09);  // D4 steady hold
+      this.speakCommand('Defend!', 0.82, 1.05);
     } else {
-      this.playTone(310, 0.16, 'triangle', 0.06, 200);
+      // Classic descending retreat / garrison bugle call + command call
+      this.playBrassNote(392.0, 0.0, 0.14, 0.085);  // G4
+      this.playBrassNote(329.6, 0.14, 0.14, 0.085); // E4
+      this.playBrassNote(261.6, 0.28, 0.34, 0.085, 220); // C4 -> fall
+      this.speakCommand('Retreat!', 0.85, 1.1);
     }
+  }
+
+  reinforcements() {
+    this.playBrassNote(220, 0.0, 0.22, 0.10);
+    this.playBrassNote(330, 0.20, 0.22, 0.10);
+    this.playBrassNote(440, 0.40, 0.50, 0.11);
   }
 
   spell() {
@@ -109,14 +184,14 @@ class SoundFX {
   victory() {
     const notes = [392, 494, 587, 784];
     notes.forEach((n, i) => {
-      setTimeout(() => this.playTone(n, 0.28, 'triangle', 0.09, n), i * 130);
+      setTimeout(() => this.playBrassNote(n, 0, 0.32, 0.09), i * 130);
     });
   }
 
   defeat() {
     const notes = [330, 294, 247, 196];
     notes.forEach((n, i) => {
-      setTimeout(() => this.playTone(n, 0.32, 'sawtooth', 0.06, n * 0.92), i * 160);
+      setTimeout(() => this.playBrassNote(n, 0, 0.34, 0.07, n * 0.92), i * 160);
     });
   }
 }

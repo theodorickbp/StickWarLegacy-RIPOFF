@@ -23,8 +23,10 @@ class StickWarGame {
     this.minimapRect = null;
 
     this.keys = {};
-    this.virtualMoveDir = 0; // -1, 0, 1 for on-screen joystick
+    this.virtualMoveX = 0;
+    this.virtualMoveY = 0;
     this.virtualBlock = false;
+    this.virtualAttack = false;
 
     this.units = [];
     this.projectiles = [];
@@ -73,9 +75,14 @@ class StickWarGame {
       this.keys[e.code] = true;
       if (!this.running || this.paused) return;
 
-      if (e.code === 'Escape' || e.code === 'KeyQ') {
+      if (e.code === 'Escape' || e.code === 'Tab') {
         if (this.controlledUnit) {
+          e.preventDefault();
           this.controlledUnit = null;
+          this.virtualMoveX = 0;
+          this.virtualMoveY = 0;
+          this.virtualAttack = false;
+          this.virtualBlock = false;
           this.ui.updateControlHint(null);
         }
       }
@@ -115,14 +122,17 @@ class StickWarGame {
         const worldX = pos.x + this.cameraX;
         const worldY = pos.y;
         let clickedUnit = null;
-        let bestDist = 36;
+        let bestScore = Infinity;
         for (const u of this.units) {
           if (u.dead || u.garrisoned || u.team !== 'player' || u.type === 'minion') continue;
           const dx = Math.abs(u.x - worldX);
           const dy = Math.abs((u.y - u.height / 2) - worldY);
-          if (dx < bestDist && dy < u.height * 0.8) {
-            bestDist = dx;
-            clickedUnit = u;
+          if (dx < 34 && dy < u.height * 0.78) {
+            const score = Math.hypot(dx, dy) - (u.y - GROUND_Y) * 0.15;
+            if (score < bestScore) {
+              bestScore = score;
+              clickedUnit = u;
+            }
           }
         }
 
@@ -165,8 +175,10 @@ class StickWarGame {
     this.trainQueue = [];
     this.enemyTrainQueue = [];
     this.controlledUnit = null;
-    this.virtualMoveDir = 0;
+    this.virtualMoveX = 0;
+    this.virtualMoveY = 0;
     this.virtualBlock = false;
+    this.virtualAttack = false;
 
     const upg = this.mode === 'lan' ? {} : SaveSystem.data.upgrades;
     const crownLvl = upg.statue_crown || 0;
@@ -185,23 +197,23 @@ class StickWarGame {
     this.stats = { kills: 0, time: 0 };
 
     const statueMaxHp = this.mode === 'lan' ? 2400 : (1800 + crownLvl * 250 + hpLvl * 450);
-    this.playerStatue = new Statue('player', 190, statueMaxHp, castleLvl);
+    this.playerStatue = new Statue('player', 190, statueMaxHp, castleLvl, crownLvl, hpLvl);
     this.enemyStatue = new Statue(
       'enemy',
       WORLD_WIDTH - 190,
       this.mode === 'endless' ? 999999 : (this.mode === 'lan' ? 2400 : (this.levelConfig.enemyStatueHp || 2000)),
-      0
+      0, 0, 0
     );
 
     this.mines = [
-      new GoldMine(340, 'player'),
-      new GoldMine(445, 'player'),
-      new GoldMine(550, 'player'),
-      new GoldMine(665, 'player'),
-      new GoldMine(WORLD_WIDTH - 340, 'enemy'),
-      new GoldMine(WORLD_WIDTH - 445, 'enemy'),
-      new GoldMine(WORLD_WIDTH - 550, 'enemy'),
-      new GoldMine(WORLD_WIDTH - 665, 'enemy')
+      new GoldMine(340, 'player', 2),
+      new GoldMine(445, 'player', 22),
+      new GoldMine(550, 'player', 6),
+      new GoldMine(665, 'player', 26),
+      new GoldMine(WORLD_WIDTH - 340, 'enemy', 2),
+      new GoldMine(WORLD_WIDTH - 445, 'enemy', 22),
+      new GoldMine(WORLD_WIDTH - 550, 'enemy', 6),
+      new GoldMine(WORLD_WIDTH - 665, 'enemy', 26)
     ];
 
     if (!(this.mode === 'lan' && this.lanRole === 'guest')) {
@@ -269,10 +281,6 @@ class StickWarGame {
     if (!def) return;
     const queue = team === 'player' ? this.trainQueue : this.enemyTrainQueue;
     const gold = team === 'player' ? this.playerGold : this.enemyGold;
-    if (queue.length >= 6) {
-      if (team === 'player') this.notify('Antrean latihan penuh (maks 6)!', '#ffab40');
-      return;
-    }
     if (gold < def.cost) {
       if (team === 'player') this.notify('Emas tidak cukup!', '#ef5350');
       return;
@@ -350,7 +358,7 @@ class StickWarGame {
     this.units = (snap.u || []).map(su => {
       const def = UNIT_DEFS[su.ty] || UNIT_DEFS.swordwrath;
       return {
-        id: su.id, type: su.ty, team: su.tm, x: su.x, y: GROUND_Y,
+        id: su.id, type: su.ty, team: su.tm, x: su.x, y: su.y !== undefined ? su.y : GROUND_Y,
         dir: su.d, hp: su.hp, maxHp: su.mhp, height: def.height, pop: def.pop,
         state: su.st, walkCycle: su.wc, attackAnim: su.aa, blocking: !!su.bl,
         carryingGold: su.cg || 0, goldCap: def.goldCap || 40, upgradeLevel: 0,
@@ -365,21 +373,8 @@ class StickWarGame {
 
   triggerManualAttack() {
     const u = this.controlledUnit;
-    if (!u || u.dead || u.attackCooldown > 0) return;
-    if (u.type === 'miner') {
-      const mine = this.mines.find(m => Math.abs(m.x - u.x) < 62);
-      if (mine && u.carryingGold < u.goldCap) {
-        u.carryingGold = Math.min(u.goldCap, u.carryingGold + 18);
-        u.attackCooldown = 0.45;
-        u.attackAnim = 0.3;
-        SFX.mine();
-        this.spawnParticles(mine.x, GROUND_Y - 22, '#ffd54f', 6);
-        this.spawnFloatingText(u.x, u.y - 58, '+18g', '#ffd54f');
-        return;
-      }
-    }
-    if (u.isRanged()) u.performRangedAttack(this, null, true);
-    else u.performMeleeAttack(this);
+    if (!u || u.dead) return;
+    u.performManualPrimaryAction(this);
   }
 
   triggerManualSpecial() {
@@ -476,26 +471,22 @@ class StickWarGame {
     this.stats.time += dt;
     if (this.cameraShake > 0) this.cameraShake = Math.max(0, this.cameraShake - dt * 25);
 
-    // Apply virtual joystick / block to keys for controlled unit
-    if (this.controlledUnit && !this.controlledUnit.dead) {
-      if (this.virtualMoveDir !== 0) {
-        const spd = this.controlledUnit.getEffectiveSpeed(this);
-        this.controlledUnit.x = Math.max(60, Math.min(WORLD_WIDTH - 60, this.controlledUnit.x + this.virtualMoveDir * spd * dt));
-        this.controlledUnit.dir = this.virtualMoveDir > 0 ? 1 : -1;
-        this.controlledUnit.walkCycle += dt * (spd * 0.085);
-        this.controlledUnit.state = 'move';
-      }
-      if (this.virtualBlock) {
-        this.keys['ShiftLeft'] = true;
-      }
+    // Clear dead controlled unit reference cleanly
+    if (this.controlledUnit && this.controlledUnit.dead) {
+      this.controlledUnit = null;
+      this.virtualMoveX = 0;
+      this.virtualMoveY = 0;
+      this.virtualBlock = false;
+      this.virtualAttack = false;
+      this.ui.updateControlHint(null);
     }
 
-    // Passive gold income
+    // Fair passive gold income (same base rate for both sides)
     this.passiveGoldTimer += dt;
     if (this.passiveGoldTimer >= 1.0) {
       this.passiveGoldTimer -= 1.0;
-      this.playerGold += 8;
-      this.enemyGold += Math.round((this.mode === 'lan' ? 8 : 7) * this.enemyGoldBonus);
+      this.playerGold += 6;
+      this.enemyGold += Math.round(6 * (this.mode === 'lan' ? 1 : this.enemyGoldBonus));
     }
 
     // Camera pan / follow
@@ -560,12 +551,29 @@ class StickWarGame {
     this.updateCastleArchers(this.playerStatue, dt);
     this.updateCastleArchers(this.enemyStatue, dt);
 
+    // Authentic Stick War: Legacy Player Statue Reinforcements at 35% HP (losing 2/3 HP)
+    if (this.mode !== 'lan' && !this.playerStatue.reinforcementTriggered && this.playerStatue.hp > 0 && this.playerStatue.hp < this.playerStatue.maxHp * 0.35) {
+      this.playerStatue.reinforcementTriggered = true;
+      SFX.reinforcements();
+      this.notify('🛡️ Pasukan Bantuan Order tiba! Pertahankan Patung!', '#69f0ae');
+      const upg = SaveSystem.data.upgrades || {};
+      const extraSpear = 1 + (upg.statue_crown || 0);
+      const extraSword = 2 + (upg.statue_hp || 0);
+      const extraMiner = upg.castle_archidon || 0;
+      for (let i = 0; i < extraSpear; i++) this.spawnPlayerUnit('spearton');
+      for (let i = 0; i < extraSword; i++) this.spawnPlayerUnit('swordwrath');
+      for (let i = 0; i < extraMiner; i++) this.spawnPlayerUnit('miner');
+    }
+
     if (this.playerStatue.hitFlash > 0) this.playerStatue.hitFlash -= dt;
     if (this.enemyStatue.hitFlash > 0) this.enemyStatue.hitFlash -= dt;
+    if (this.playerStatue.castleShootAnim > 0) this.playerStatue.castleShootAnim = Math.max(0, this.playerStatue.castleShootAnim - dt);
+    if (this.enemyStatue.castleShootAnim > 0) this.enemyStatue.castleShootAnim = Math.max(0, this.enemyStatue.castleShootAnim - dt);
 
     if (this.ai) this.ai.update(dt);
 
     for (const u of this.units) u.update(dt, this);
+    this.resolveUnitSeparation(dt);
     this.units = this.units.filter(u => !u.dead);
 
     for (const p of this.projectiles) p.update(dt, this);
@@ -609,7 +617,7 @@ class StickWarGame {
           t: Math.floor(this.stats.time),
           eq: this.enemyTrainQueue,
           u: this.units.map(u => ({
-            id: u.id, ty: u.type, tm: u.team, x: Math.round(u.x), d: u.dir,
+            id: u.id, ty: u.type, tm: u.team, x: Math.round(u.x), y: Math.round(u.y), d: u.dir,
             hp: Math.round(u.hp), mhp: u.maxHp, st: u.state, wc: +u.walkCycle.toFixed(2),
             aa: +u.attackAnim.toFixed(2), bl: u.blocking ? 1 : 0, cg: u.carryingGold,
             gd: u.isGolden ? 1 : 0, sn: u.stunTimer > 0 ? 1 : 0, gr: u.garrisoned ? 1 : 0
@@ -626,37 +634,118 @@ class StickWarGame {
     }
   }
 
+  // 2.5D Anti-Overlap Separation: pushes overlapping units apart in X and Y depth lanes
+  resolveUnitSeparation(dt) {
+    const minDepthY = GROUND_Y - 10;
+    const maxDepthY = GROUND_Y + 46;
+    const active = this.units.filter(u => !u.dead && !u.garrisoned);
+    const n = active.length;
+
+    for (let i = 0; i < n; i++) {
+      const a = active[i];
+      const aBig = a.type === 'giant' || a.type === 'giant_dead';
+      for (let j = i + 1; j < n; j++) {
+        const b = active[j];
+        const bBig = b.type === 'giant' || b.type === 'giant_dead';
+
+        const minX = (aBig || bBig) ? 38 : 24;
+        const minY = (aBig || bBig) ? 20 : 14;
+
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+
+        if (Math.abs(dx) >= minX || Math.abs(dy) >= minY) continue;
+
+        if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+          dx = (a.id < b.id ? 1 : -1) * 0.5;
+          dy = ((a.id % 2 === 0) ? 1 : -1) * 0.5;
+        }
+
+        const nx = dx / minX;
+        const ny = dy / minY;
+        const distSq = nx * nx + ny * ny;
+
+        if (distSq < 1 && distSq > 0) {
+          const dist = Math.sqrt(distSq);
+          const overlap = 1 - dist;
+          const pushX = (nx / dist) * overlap * minX * Math.min(1, dt * 8.5);
+          const pushY = (ny / dist) * overlap * minY * Math.min(1, dt * 11.0);
+
+          const aFixed = a === this.controlledUnit || a.state === 'mine';
+          const bFixed = b === this.controlledUnit || b.state === 'mine';
+          if (aFixed && bFixed) continue;
+          const aWeight = aFixed ? 0 : (bFixed ? 1 : 0.5);
+          const bWeight = 1 - aWeight;
+
+          a.x = Math.max(55, Math.min(WORLD_WIDTH - 55, a.x - pushX * aWeight));
+          b.x = Math.max(55, Math.min(WORLD_WIDTH - 55, b.x + pushX * bWeight));
+          a.y = Math.max(minDepthY, Math.min(maxDepthY, a.y - pushY * aWeight));
+          b.y = Math.max(minDepthY, Math.min(maxDepthY, b.y + pushY * bWeight));
+        }
+      }
+    }
+  }
+
+  // Authentic Stick War: Legacy Castle Archers calculation:
+  // Units inside base (garrisoned) grant Castle Archers by population tier:
+  // 1-9 = +1, 10-19 = +2, 20-29 = +3, 30-39 = +4, 40-50 = +5 (max +5 from garrison)
+  // Plus permanent Castle Archidon upgrades on the statue.
+  getCastleArcherInfo(statue) {
+    if (!statue || statue.hp <= 0) return { total: 0, garrisonBonus: 0, garrisonedPop: 0, baseUpgrade: 0 };
+    const garrisonedUnits = this.units.filter(u => !u.dead && u.team === statue.team && u.garrisoned);
+    const garrisonedPop = garrisonedUnits.reduce((sum, u) => sum + Math.max(1, u.pop || 1), 0);
+    const garrisonBonus = garrisonedPop > 0 ? Math.min(5, Math.floor(garrisonedPop / 10) + 1) : 0;
+    const baseUpgrade = statue.upgradeLevel || 0;
+    return {
+      total: garrisonBonus + baseUpgrade,
+      garrisonBonus,
+      garrisonedPop,
+      baseUpgrade
+    };
+  }
+
   updateCastleArchers(statue, dt) {
     if (!statue || statue.hp <= 0) return;
-    const stance = statue.team === 'player' ? this.playerStance : this.enemyStance;
-    const garrisoned = this.units.filter(u => !u.dead && u.team === statue.team && u.garrisoned && u.type === 'archidon').length;
-    const baseArchers = statue.team === 'player' ? (1 + statue.upgradeLevel) : 1;
-    const totalArchers = garrisoned + (stance === 'garrison' ? baseArchers : (statue.upgradeLevel > 0 ? 1 : 0));
-    if (totalArchers <= 0) return;
+    const info = this.getCastleArcherInfo(statue);
+    if (info.total <= 0) return;
 
     statue.castleFireTimer -= dt;
     if (statue.castleFireTimer > 0) return;
 
-    const enemies = this.units.filter(u => !u.dead && !u.garrisoned && u.team !== statue.team && Math.abs(u.x - statue.x) < 560);
+    const enemies = this.units.filter(u => !u.dead && !u.garrisoned && u.team !== statue.team && Math.abs(u.x - statue.x) < 620);
     if (enemies.length === 0) return;
 
-    const target = enemies[Math.floor(Math.random() * enemies.length)];
-    const startX = statue.x + (statue.team === 'player' ? 20 : -20);
-    const startY = statue.y - 135;
-    const dx = target.x - startX;
-    const flight = Math.max(0.25, Math.abs(dx) / 560);
-    const vx = dx / flight;
-    const vy = (GROUND_Y - 25 - startY - 0.5 * 540 * flight * flight) / flight;
+    // Fire 1 arrow per active Castle Archer standing behind the statue (unkillable & untargetable)
+    const dir = statue.team === 'player' ? 1 : -1;
+    const shots = Math.min(info.total, 8);
+    statue.castleShootAnim = 0.36;
+    const castleTrailColor = statue.team === 'player' ? '#40e0ff' : '#ff5252';
+    for (let i = 0; i < shots; i++) {
+      const target = enemies[Math.floor(Math.random() * enemies.length)];
+      const row = Math.floor(i / 4);
+      const col = i % 4;
+      const startX = statue.x - dir * (58 + col * 18);
+      const startY = statue.y - (54 + row * 28);
+      const dx = target.x - startX;
+      const flight = Math.max(0.24, Math.abs(dx) / 600);
+      const vx = dx / flight;
+      const targetY = target.y - target.height * 0.65;
+      const vy = (targetY - startY - 0.5 * 540 * flight * flight) / flight + (Math.random() - 0.5) * 20;
 
-    this.projectiles.push(new Projectile({
-      x: startX, y: startY, vx, vy,
-      damage: 16 + statue.upgradeLevel * 5,
-      team: statue.team,
-      type: 'arrow',
-      ownerId: 0
-    }));
+      this.projectiles.push(new Projectile({
+        x: startX, y: startY, vx, vy,
+        damage: 16 + statue.upgradeLevel * 5,
+        team: statue.team,
+        type: 'arrow',
+        ownerId: 0,
+        groundY: target.y,
+        isCastleArrow: true,
+        trailColor: castleTrailColor
+      }));
+    }
     SFX.bow();
-    statue.castleFireTimer = Math.max(0.28, 1.5 / totalArchers);
+    // Authentic Castle Archer volley rhythm (~1.45s between volleys)
+    statue.castleFireTimer = 1.45;
   }
 
   finishMatch(victory) {
