@@ -66,7 +66,7 @@ class StickWarGame {
     const rect = parent.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
     this.canvas.height = 560;
-    this.canvas.width = Math.max(820, Math.round(560 * (rect.width / rect.height)));
+    this.canvas.width = Math.max(1, Math.round(560 * (rect.width / rect.height)));
     this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, this.cameraX));
   }
 
