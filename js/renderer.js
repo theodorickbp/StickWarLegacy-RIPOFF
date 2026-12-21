@@ -235,6 +235,7 @@ class GameRenderer {
   drawStatue(ctx, statue, game) {
     if (!statue) return;
     const isPlayer = statue.team === 'player';
+    const enemyStatueType = game.enemyStatueType || 'swordwrath';
     const dir = isPlayer ? 1 : -1;
     const hpLvl = isPlayer ? (statue.hpLevel || 0) : 0;
     const crownLvl = isPlayer ? (statue.crownLevel || 0) : 0;
@@ -250,22 +251,22 @@ class GameRenderer {
       const platW = 86;
       const platLeft = dir > 0 ? platStart - platW : platStart;
       // Support beams
-      ctx.fillStyle = isPlayer ? '#4e342e' : '#2d1414';
+      ctx.fillStyle = isPlayer ? '#4e342e' : '#343b40';
       ctx.fillRect(platLeft + 8, -32, 7, 32);
       ctx.fillRect(platLeft + platW - 15, -32, 7, 32);
       // Lower deck
-      ctx.fillStyle = isPlayer ? '#6d4c41' : '#3e1a1a';
+      ctx.fillStyle = isPlayer ? '#6d4c41' : '#626a70';
       ctx.fillRect(platLeft, -36, platW, 8);
-      ctx.strokeStyle = isPlayer ? '#ffd54f' : '#b71c1c';
+      ctx.strokeStyle = isPlayer ? '#ffd54f' : '#252b30';
       ctx.lineWidth = 1.4;
       ctx.strokeRect(platLeft, -36, platW, 8);
 
       // Upper deck if > 4 archers
       if (visibleArchers > 4) {
-        ctx.fillStyle = isPlayer ? '#5d4037' : '#321414';
+        ctx.fillStyle = isPlayer ? '#5d4037' : '#343b40';
         ctx.fillRect(platLeft + 10, -64, 6, 28);
         ctx.fillRect(platLeft + platW - 16, -64, 6, 28);
-        ctx.fillStyle = isPlayer ? '#795548' : '#4a1c1c';
+        ctx.fillStyle = isPlayer ? '#795548' : '#626a70';
         ctx.fillRect(platLeft + 4, -66, platW - 8, 7);
         ctx.strokeRect(platLeft + 4, -66, platW - 8, 7);
       }
@@ -286,10 +287,10 @@ class GameRenderer {
       ? '#ffffff'
       : (isPlayer
           ? (hpLvl >= 3 ? '#eceff1' : hpLvl === 2 ? '#cfd8dc' : hpLvl === 1 ? '#90a4ae' : '#78909c')
-          : '#4a2c2a');
+          : '#737b80');
     const baseSub = isPlayer
       ? (hpLvl >= 3 ? '#b0bec5' : hpLvl === 2 ? '#78909c' : '#546e7a')
-      : '#331c1b';
+      : '#454d52';
 
     ctx.fillStyle = baseMain;
     ctx.fillRect(-48 - hpLvl * 2, -24, 96 + hpLvl * 4, 24);
@@ -321,12 +322,19 @@ class GameRenderer {
       ctx.fillRect(44, -56, 8, 56);
     }
 
+    ctx.save();
+    if (!isPlayer && enemyStatueType === 'giant') {
+      ctx.translate(0, -38);
+      ctx.scale(1.3, 1.18);
+      ctx.translate(0, 38);
+    }
+
     // 3. Sculpted Statue Stickman Body (Marble -> Polished -> Golden-Trimmed)
     const bodyStroke = statue.hitFlash > 0
       ? '#fff9c4'
       : (isPlayer
           ? (hpLvl >= 3 ? '#fff8e1' : hpLvl >= 2 ? '#eceff1' : '#cfd8dc')
-          : '#8d6e63');
+          : '#626a70');
     ctx.strokeStyle = bodyStroke;
     ctx.lineWidth = 10 + (hpLvl >= 2 ? 1.5 : 0);
     ctx.lineCap = 'round';
@@ -352,10 +360,12 @@ class GameRenderer {
       ctx.stroke();
     }
 
-    ctx.fillStyle = statue.hitFlash > 0 ? '#fff9c4' : (isPlayer ? (hpLvl >= 3 ? '#fff8e1' : '#eceff1') : '#a1887f');
+    ctx.fillStyle = statue.hitFlash > 0 ? '#fff9c4' : (isPlayer ? (hpLvl >= 3 ? '#fff8e1' : '#eceff1') : '#aeb4b8');
     ctx.beginPath();
     ctx.arc(0, -150, 16, 0, Math.PI * 2);
     ctx.fill();
+
+    if (!isPlayer) this.drawEnemyStatueEmblem(ctx, enemyStatueType);
 
     // 4. Statue Crown (Visually upgrades with statue_crown Lv 0 -> Lv 3)
     if (isPlayer) {
@@ -393,13 +403,19 @@ class GameRenderer {
         ctx.beginPath(); ctx.arc(9, -167, 2.2, 0, Math.PI * 2); ctx.fill();
       }
     } else {
-      ctx.strokeStyle = '#d32f2f';
-      ctx.lineWidth = 4;
+      ctx.fillStyle = '#596168';
+      ctx.strokeStyle = '#30363a';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(-10, -162); ctx.lineTo(-20, -178);
-      ctx.moveTo(10, -162); ctx.lineTo(20, -178);
+      ctx.moveTo(-14, -158); ctx.lineTo(-19, -174); ctx.lineTo(-7, -168);
+      ctx.lineTo(0, -180); ctx.lineTo(7, -168); ctx.lineTo(19, -174);
+      ctx.lineTo(14, -158);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
     }
+
+    ctx.restore();
 
     // Banner Flag
     ctx.fillStyle = isPlayer ? (crownLvl >= 2 ? '#0d47a1' : '#1565c0') : '#b71c1c';
@@ -432,6 +448,211 @@ class GameRenderer {
     ctx.fillRect(-barW / 2, -188, barW, 10);
     ctx.fillStyle = isPlayer ? '#29b6f6' : '#ef5350';
     ctx.fillRect(-barW / 2 + 1, -187, (barW - 2) * hpRatio, 8);
+
+    ctx.restore();
+  }
+
+  drawEnemyStatueEmblem(ctx, type) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const stone = '#737b80';
+    const highlight = '#c0c5c7';
+    const shadow = '#3b4247';
+
+    ctx.strokeStyle = shadow;
+    ctx.fillStyle = stone;
+    ctx.lineWidth = 5;
+
+    if (type === 'archidon') {
+      ctx.beginPath();
+      ctx.moveTo(-47, -93);
+      ctx.quadraticCurveTo(-82, -112, -77, -143);
+      ctx.quadraticCurveTo(-54, -129, -47, -93);
+      ctx.stroke();
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-47, -93);
+      ctx.quadraticCurveTo(-69, -113, -77, -143);
+      ctx.stroke();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-77, -143);
+      ctx.lineTo(-46, -94);
+      ctx.moveTo(-68, -118);
+      ctx.lineTo(-73, -126);
+      ctx.moveTo(-62, -109);
+      ctx.lineTo(-69, -116);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-72, -120);
+      ctx.lineTo(-28, -120);
+      ctx.lineTo(-35, -124);
+      ctx.moveTo(-28, -120);
+      ctx.lineTo(-35, -116);
+      ctx.stroke();
+    } else if (type === 'spearton') {
+      ctx.fillStyle = stone;
+      ctx.beginPath();
+      ctx.moveTo(-47, -101);
+      ctx.lineTo(-38, -109);
+      ctx.lineTo(-31, -98);
+      ctx.lineTo(-36, -86);
+      ctx.lineTo(-49, -89);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-42, -105);
+      ctx.lineTo(-47, -191);
+      ctx.stroke();
+      ctx.fillStyle = highlight;
+      ctx.beginPath();
+      ctx.moveTo(-47, -204);
+      ctx.lineTo(-54, -187);
+      ctx.lineTo(-40, -187);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#858d91';
+      ctx.beginPath();
+      ctx.moveTo(-12, -170);
+      ctx.lineTo(14, -166);
+      ctx.lineTo(18, -139);
+      ctx.lineTo(1, -130);
+      ctx.lineTo(-14, -140);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = highlight;
+      ctx.beginPath();
+      ctx.moveTo(-4, -164);
+      ctx.lineTo(3, -137);
+      ctx.stroke();
+    } else if (type === 'magikill') {
+      ctx.fillStyle = '#626a70';
+      ctx.beginPath();
+      ctx.moveTo(-16, -162);
+      ctx.lineTo(-3, -202);
+      ctx.lineTo(6, -168);
+      ctx.lineTo(15, -177);
+      ctx.lineTo(13, -158);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-40, -91);
+      ctx.lineTo(-45, -191);
+      ctx.stroke();
+      ctx.fillStyle = highlight;
+      ctx.beginPath();
+      ctx.moveTo(-45, -197);
+      ctx.lineTo(-52, -190);
+      ctx.lineTo(-45, -181);
+      ctx.lineTo(-38, -190);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = shadow;
+      ctx.beginPath();
+      ctx.arc(-45, -190, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'giant') {
+      ctx.fillStyle = '#666e73';
+      ctx.beginPath();
+      ctx.moveTo(-5, -113);
+      ctx.lineTo(-23, -126);
+      ctx.lineTo(-20, -139);
+      ctx.lineTo(-7, -134);
+      ctx.lineTo(4, -145);
+      ctx.lineTo(19, -132);
+      ctx.lineTo(16, -116);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-45, -91);
+      ctx.lineTo(-51, -148);
+      ctx.stroke();
+      ctx.fillStyle = '#858d91';
+      ctx.beginPath();
+      ctx.moveTo(-64, -143);
+      ctx.lineTo(-75, -181);
+      ctx.lineTo(-49, -191);
+      ctx.lineTo(-34, -176);
+      ctx.lineTo(-37, -143);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-68, -176);
+      ctx.lineTo(-50, -184);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#737b80';
+      ctx.beginPath();
+      ctx.moveTo(-14, -161);
+      ctx.lineTo(-16, -174);
+      ctx.lineTo(0, -180);
+      ctx.lineTo(16, -174);
+      ctx.lineTo(14, -161);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, -169);
+      ctx.lineTo(0, -165);
+      ctx.lineTo(9, -169);
+      ctx.stroke();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-34, -111);
+      ctx.lineTo(-67, -158);
+      ctx.stroke();
+      ctx.fillStyle = highlight;
+      ctx.beginPath();
+      ctx.moveTo(-75, -171);
+      ctx.lineTo(-71, -151);
+      ctx.lineTo(-60, -160);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = '#b7bdc0';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-71, -155);
+      ctx.lineTo(-44, -116);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -1296,42 +1517,133 @@ class GameRenderer {
   }
 
   drawMinimap(ctx, canvasW, game) {
-    const mw = 260;
-    const mh = 22;
+    const mw = Math.min(320, canvasW - 24);
+    const mh = 38;
     const mx = (canvasW - mw) / 2;
-    const my = 12;
+    const my = canvasW < this.canvas.height ? 138 : 12;
     game.minimapRect = { x: mx, y: my, w: mw, h: mh };
 
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 18, 26, 0.78)';
-    ctx.strokeStyle = 'rgba(255, 213, 79, 0.55)';
+    const radius = 8;
+    ctx.beginPath();
+    ctx.moveTo(mx + radius, my);
+    ctx.lineTo(mx + mw - radius, my);
+    ctx.quadraticCurveTo(mx + mw, my, mx + mw, my + radius);
+    ctx.lineTo(mx + mw, my + mh - radius);
+    ctx.quadraticCurveTo(mx + mw, my + mh, mx + mw - radius, my + mh);
+    ctx.lineTo(mx + radius, my + mh);
+    ctx.quadraticCurveTo(mx, my + mh, mx, my + mh - radius);
+    ctx.lineTo(mx, my + radius);
+    ctx.quadraticCurveTo(mx, my, mx + radius, my);
+    ctx.closePath();
+    const panel = ctx.createLinearGradient(0, my, 0, my + mh);
+    panel.addColorStop(0, 'rgba(31, 42, 55, 0.96)');
+    panel.addColorStop(1, 'rgba(12, 19, 28, 0.96)');
+    ctx.fillStyle = panel;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255, 213, 79, 0.82)';
     ctx.lineWidth = 1.5;
-    ctx.fillRect(mx, my, mw, mh);
-    ctx.strokeRect(mx, my, mw, mh);
+    ctx.stroke();
 
-    ctx.fillStyle = '#ffd54f';
-    for (const m of game.mines) {
-      const px = mx + (m.x / WORLD_WIDTH) * mw;
-      ctx.fillRect(px - 1.5, my + mh - 5, 3, 4);
+    ctx.fillStyle = '#ffe082';
+    ctx.font = 'bold 6px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('BATTLEFIELD', mx + 8, my + 9);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#90caf9';
+    ctx.fillText('ORDER', mx + mw - 25, my + 9);
+    ctx.fillStyle = '#ef9a9a';
+    ctx.textAlign = 'left';
+    ctx.fillText('CHAOS', mx + 25, my + 9);
+
+    const trackX = mx + 8;
+    const trackY = my + 14;
+    const trackW = mw - 16;
+    const trackH = 17;
+    const roundedTrack = () => {
+      ctx.beginPath();
+      ctx.moveTo(trackX + 5, trackY);
+      ctx.lineTo(trackX + trackW - 5, trackY);
+      ctx.quadraticCurveTo(trackX + trackW, trackY, trackX + trackW, trackY + 5);
+      ctx.lineTo(trackX + trackW, trackY + trackH - 5);
+      ctx.quadraticCurveTo(trackX + trackW, trackY + trackH, trackX + trackW - 5, trackY + trackH);
+      ctx.lineTo(trackX + 5, trackY + trackH);
+      ctx.quadraticCurveTo(trackX, trackY + trackH, trackX, trackY + trackH - 5);
+      ctx.lineTo(trackX, trackY + 5);
+      ctx.quadraticCurveTo(trackX, trackY, trackX + 5, trackY);
+      ctx.closePath();
+    };
+    roundedTrack();
+    const terrain = ctx.createLinearGradient(0, trackY, 0, trackY + trackH);
+    terrain.addColorStop(0, '#314338');
+    terrain.addColorStop(1, '#1a2928');
+    ctx.fillStyle = terrain;
+    ctx.fill();
+    ctx.save();
+    roundedTrack();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 0.7;
+    for (let i = 1; i < 10; i++) {
+      const x = trackX + (trackW * i) / 10;
+      ctx.beginPath();
+      ctx.moveTo(x, trackY + 1);
+      ctx.lineTo(x, trackY + trackH - 1);
+      ctx.stroke();
     }
+    ctx.fillStyle = 'rgba(255, 213, 79, 0.17)';
+    const viewX = trackX + (game.cameraX / WORLD_WIDTH) * trackW;
+    const viewW = Math.max(2, (this.canvas.width / WORLD_WIDTH) * trackW);
+    ctx.fillRect(viewX, trackY + 1, viewW, trackH - 2);
+    ctx.strokeStyle = '#fff3c4';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(viewX, trackY + 1, viewW, trackH - 2);
 
-    ctx.fillStyle = '#29b6f6';
-    ctx.fillRect(mx + (game.playerStatue.x / WORLD_WIDTH) * mw - 3, my + 4, 6, mh - 8);
-    ctx.fillStyle = '#ef5350';
-    ctx.fillRect(mx + (game.enemyStatue.x / WORLD_WIDTH) * mw - 3, my + 4, 6, mh - 8);
+    for (const m of game.mines) {
+      const x = trackX + (m.x / WORLD_WIDTH) * trackW;
+      ctx.fillStyle = '#ffd54f';
+      ctx.beginPath();
+      ctx.arc(x, trackY + trackH / 2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     for (const u of game.units) {
       if (u.dead) continue;
-      const px = mx + (u.x / WORLD_WIDTH) * mw;
-      ctx.fillStyle = u === game.controlledUnit ? '#ffd54f' : (u.team === 'player' ? '#4fc3f7' : '#ff5252');
-      ctx.fillRect(px - 1.5, my + mh - 10, 3, 5);
+      const x = trackX + (u.x / WORLD_WIDTH) * trackW;
+      const y = trackY + trackH / 2;
+      ctx.fillStyle = u === game.controlledUnit ? '#fff59d' : (u.team === 'player' ? '#4fc3f7' : '#ff6b68');
+      ctx.beginPath();
+      ctx.arc(x, y, u === game.controlledUnit ? 2.7 : 2, 0, Math.PI * 2);
+      ctx.fill();
+      if (u === game.controlledUnit) {
+        ctx.strokeStyle = '#fffde7';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
     }
 
-    const vx = mx + (game.cameraX / WORLD_WIDTH) * mw;
-    const vw = (this.canvas.width / WORLD_WIDTH) * mw;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(vx, my + 1, vw, mh - 2);
+    const drawFort = (x, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, trackY + 3);
+      ctx.lineTo(x + 3, trackY + 6);
+      ctx.lineTo(x + 3, trackY + 13);
+      ctx.lineTo(x, trackY + 16);
+      ctx.lineTo(x - 3, trackY + 13);
+      ctx.lineTo(x - 3, trackY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#f6f1df';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    };
+    drawFort(trackX + (game.playerStatue.x / WORLD_WIDTH) * trackW, '#29b6f6');
+    drawFort(trackX + (game.enemyStatue.x / WORLD_WIDTH) * trackW, '#ef5350');
+    ctx.restore();
+
     ctx.restore();
   }
 }

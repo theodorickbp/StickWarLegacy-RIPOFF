@@ -18,8 +18,13 @@ class StickWarGame {
     this.cameraX = 0;
     this.cameraShake = 0;
     this.dragging = false;
+    this.dragPointerId = null;
     this.dragStartX = 0;
-    this.camStartX = 0;
+    this.dragStartY = 0;
+    this.dragLastX = 0;
+    this.dragLastTime = 0;
+    this.dragVelocityX = 0;
+    this.cameraVelocityX = 0;
     this.minimapRect = null;
 
     this.keys = {};
@@ -104,21 +109,64 @@ class StickWarGame {
       };
     };
 
-    this.canvas.addEventListener('mousedown', (e) => {
+    this.canvas.addEventListener('pointerdown', (e) => {
       if (!this.running || this.paused) return;
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const pos = getCanvasCoords(e.clientX, e.clientY);
+
+      this.dragging = true;
+      this.dragPointerId = e.pointerId;
+      this.dragStartX = e.clientX;
+      this.dragStartY = e.clientY;
+      this.dragLastX = e.clientX;
+      this.dragLastTime = e.timeStamp;
+      this.dragVelocityX = 0;
+      this.isMinimapDragging = false;
 
       if (this.minimapRect) {
         const mr = this.minimapRect;
         if (pos.x >= mr.x && pos.x <= mr.x + mr.w && pos.y >= mr.y && pos.y <= mr.y + mr.h) {
+          this.isMinimapDragging = true;
           const ratio = (pos.x - mr.x) / mr.w;
           this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, ratio * WORLD_WIDTH - this.canvas.width / 2));
-          return;
         }
       }
 
-      // Direct unit control (local player / LAN host)
-      if (!(this.mode === 'lan' && this.lanRole === 'guest')) {
+      this.cameraVelocityX = 0;
+      this.canvas.setPointerCapture(e.pointerId);
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!this.dragging || e.pointerId !== this.dragPointerId) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const dx = e.clientX - this.dragLastX;
+      const elapsed = Math.max(1, e.timeStamp - this.dragLastTime) / 1000;
+      const worldPerPixel = this.canvas.width / rect.width;
+      const currentVelocityX = -dx * worldPerPixel * 1.4 / elapsed;
+      this.dragVelocityX = Math.max(-2400, Math.min(
+        2400,
+        this.dragVelocityX * 0.65 + currentVelocityX * 0.35
+      ));
+      this.dragLastX = e.clientX;
+      this.dragLastTime = e.timeStamp;
+
+      if (this.isMinimapDragging && this.minimapRect) {
+        const pos = getCanvasCoords(e.clientX, e.clientY);
+        const ratio = Math.max(0, Math.min(1, (pos.x - this.minimapRect.x) / this.minimapRect.w));
+        this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, ratio * WORLD_WIDTH - this.canvas.width / 2));
+      } else {
+        this.cameraX = Math.max(0, Math.min(
+          WORLD_WIDTH - this.canvas.width,
+          this.cameraX - dx * worldPerPixel * 1.4
+        ));
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (!this.dragging || e.pointerId !== this.dragPointerId) return;
+      const moved = Math.hypot(e.clientX - this.dragStartX, e.clientY - this.dragStartY);
+      if (moved < 8 && !this.isMinimapDragging && !(this.mode === 'lan' && this.lanRole === 'guest')) {
+        const pos = getCanvasCoords(this.dragStartX, this.dragStartY);
         const worldX = pos.x + this.cameraX;
         const worldY = pos.y;
         let clickedUnit = null;
@@ -140,24 +188,17 @@ class StickWarGame {
           this.controlledUnit = clickedUnit;
           this.ui.updateControlHint(clickedUnit);
           this.notify(`Mengontrol ${UNIT_DEFS[clickedUnit.type].name}!`, '#ffd54f');
-          return;
         }
       }
 
-      this.dragging = true;
-      this.dragStartX = e.clientX;
-      this.camStartX = this.cameraX;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!this.dragging) return;
-      const dx = e.clientX - this.dragStartX;
-      this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, this.camStartX - dx * 1.4));
-    });
-
-    window.addEventListener('mouseup', () => {
+      this.cameraVelocityX = this.isMinimapDragging || moved < 8 ? 0 : this.dragVelocityX;
       this.dragging = false;
-    });
+      this.dragPointerId = null;
+      this.isMinimapDragging = false;
+    };
+
+    this.canvas.addEventListener('pointerup', finishDrag);
+    this.canvas.addEventListener('pointercancel', finishDrag);
   }
 
   startMatch(options) {
@@ -175,6 +216,9 @@ class StickWarGame {
     this.trainQueue = [];
     this.enemyTrainQueue = [];
     this.controlledUnit = null;
+    this.cameraVelocityX = 0;
+    this.dragVelocityX = 0;
+    this.dragging = false;
     this.virtualMoveX = 0;
     this.virtualMoveY = 0;
     this.virtualBlock = false;
@@ -204,6 +248,7 @@ class StickWarGame {
       this.mode === 'endless' ? 999999 : (this.mode === 'lan' ? 2400 : (this.levelConfig.enemyStatueHp || 2000)),
       0, 0, 0
     );
+    this.enemyStatueType = this.mode === 'endless' ? 'giant' : (this.levelConfig.preferredUnit || 'swordwrath');
 
     this.mines = [
       new GoldMine(340, 'player', 2),
@@ -465,6 +510,23 @@ class StickWarGame {
     const panSpeed = 620;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) this.cameraX = Math.max(0, this.cameraX - panSpeed * dt);
     if (this.keys['KeyD'] || this.keys['ArrowRight']) this.cameraX = Math.min(WORLD_WIDTH - this.canvas.width, this.cameraX + panSpeed * dt);
+    this.updateCameraInertia(dt);
+  }
+
+  updateCameraInertia(dt) {
+    if (this.dragging || this.controlledUnit || this.keys['KeyA'] || this.keys['ArrowLeft'] || this.keys['KeyD'] || this.keys['ArrowRight']) return;
+    if (Math.abs(this.cameraVelocityX) < 8) {
+      this.cameraVelocityX = 0;
+      return;
+    }
+
+    const previousX = this.cameraX;
+    this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, this.cameraX + this.cameraVelocityX * dt));
+    if (this.cameraX === previousX && (this.cameraX === 0 || this.cameraX === WORLD_WIDTH - this.canvas.width)) {
+      this.cameraVelocityX = 0;
+      return;
+    }
+    this.cameraVelocityX *= Math.exp(-5.2 * dt);
   }
 
   update(dt) {
@@ -491,12 +553,20 @@ class StickWarGame {
 
     // Camera pan / follow
     if (this.controlledUnit && !this.controlledUnit.dead) {
+      this.cameraVelocityX = 0;
       const targetCam = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, this.controlledUnit.x - this.canvas.width * 0.42));
       this.cameraX += (targetCam - this.cameraX) * Math.min(1, dt * 6);
     } else {
       const panSpeed = 620;
-      if (this.keys['KeyA'] || this.keys['ArrowLeft']) this.cameraX = Math.max(0, this.cameraX - panSpeed * dt);
-      if (this.keys['KeyD'] || this.keys['ArrowRight']) this.cameraX = Math.min(WORLD_WIDTH - this.canvas.width, this.cameraX + panSpeed * dt);
+      if (this.keys['KeyA'] || this.keys['ArrowLeft']) {
+        this.cameraVelocityX = 0;
+        this.cameraX = Math.max(0, this.cameraX - panSpeed * dt);
+      }
+      if (this.keys['KeyD'] || this.keys['ArrowRight']) {
+        this.cameraVelocityX = 0;
+        this.cameraX = Math.min(WORLD_WIDTH - this.canvas.width, this.cameraX + panSpeed * dt);
+      }
+      this.updateCameraInertia(dt);
     }
 
     // Training queues (Player & LAN Guest)
