@@ -25,7 +25,6 @@ class StickWarGame {
     this.dragLastTime = 0;
     this.dragVelocityX = 0;
     this.cameraVelocityX = 0;
-    this.minimapRect = null;
 
     this.keys = {};
     this.virtualMoveX = 0;
@@ -112,7 +111,6 @@ class StickWarGame {
     this.canvas.addEventListener('pointerdown', (e) => {
       if (!this.running || this.paused) return;
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      const pos = getCanvasCoords(e.clientX, e.clientY);
 
       this.dragging = true;
       this.dragPointerId = e.pointerId;
@@ -121,16 +119,6 @@ class StickWarGame {
       this.dragLastX = e.clientX;
       this.dragLastTime = e.timeStamp;
       this.dragVelocityX = 0;
-      this.isMinimapDragging = false;
-
-      if (this.minimapRect) {
-        const mr = this.minimapRect;
-        if (pos.x >= mr.x && pos.x <= mr.x + mr.w && pos.y >= mr.y && pos.y <= mr.y + mr.h) {
-          this.isMinimapDragging = true;
-          const ratio = (pos.x - mr.x) / mr.w;
-          this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, ratio * WORLD_WIDTH - this.canvas.width / 2));
-        }
-      }
 
       this.cameraVelocityX = 0;
       this.canvas.setPointerCapture(e.pointerId);
@@ -149,23 +137,16 @@ class StickWarGame {
       ));
       this.dragLastX = e.clientX;
       this.dragLastTime = e.timeStamp;
-
-      if (this.isMinimapDragging && this.minimapRect) {
-        const pos = getCanvasCoords(e.clientX, e.clientY);
-        const ratio = Math.max(0, Math.min(1, (pos.x - this.minimapRect.x) / this.minimapRect.w));
-        this.cameraX = Math.max(0, Math.min(WORLD_WIDTH - this.canvas.width, ratio * WORLD_WIDTH - this.canvas.width / 2));
-      } else {
-        this.cameraX = Math.max(0, Math.min(
-          WORLD_WIDTH - this.canvas.width,
-          this.cameraX - dx * worldPerPixel * 1.4
-        ));
-      }
+      this.cameraX = Math.max(0, Math.min(
+        WORLD_WIDTH - this.canvas.width,
+        this.cameraX - dx * worldPerPixel * 1.4
+      ));
     });
 
     const finishDrag = (e) => {
       if (!this.dragging || e.pointerId !== this.dragPointerId) return;
       const moved = Math.hypot(e.clientX - this.dragStartX, e.clientY - this.dragStartY);
-      if (moved < 8 && !this.isMinimapDragging && !(this.mode === 'lan' && this.lanRole === 'guest')) {
+      if (moved < 8 && !(this.mode === 'lan' && this.lanRole === 'guest')) {
         const pos = getCanvasCoords(this.dragStartX, this.dragStartY);
         const worldX = pos.x + this.cameraX;
         const worldY = pos.y;
@@ -191,10 +172,9 @@ class StickWarGame {
         }
       }
 
-      this.cameraVelocityX = this.isMinimapDragging || moved < 8 ? 0 : this.dragVelocityX;
+      this.cameraVelocityX = moved < 8 ? 0 : this.dragVelocityX;
       this.dragging = false;
       this.dragPointerId = null;
-      this.isMinimapDragging = false;
     };
 
     this.canvas.addEventListener('pointerup', finishDrag);
