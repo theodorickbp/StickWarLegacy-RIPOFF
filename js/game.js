@@ -301,6 +301,31 @@ class StickWarGame {
     this.queueTeamUnit('player', type);
   }
 
+  cancelQueuedUnit(type) {
+    if (!this.running || this.ended) return;
+    if (this.mode === 'lan' && this.lanRole === 'guest') {
+      LAN.send({ type: 'guest_cmd', action: 'cancel_train', unitType: type });
+      return;
+    }
+    this.cancelTeamUnit('player', type);
+  }
+
+  cancelTeamUnit(team, type) {
+    const def = UNIT_DEFS[type];
+    if (!def) return;
+    const queue = team === 'player' ? this.trainQueue : this.enemyTrainQueue;
+    const queuedIndex = queue.findIndex(item => item.type === type);
+    if (queuedIndex === -1) return;
+
+    queue.splice(queuedIndex, 1);
+    if (team === 'player') {
+      this.playerGold += def.cost;
+      this.notify(`${def.name} dibatalkan. Emas dikembalikan.`, '#ffd54f');
+    } else {
+      this.enemyGold += def.cost;
+    }
+  }
+
   queueTeamUnit(team, type) {
     const def = UNIT_DEFS[type];
     if (!def) return;
@@ -362,6 +387,8 @@ class StickWarGame {
     if (this.mode !== 'lan' || this.lanRole !== 'host' || !this.running) return;
     if (msg.action === 'train' && msg.unitType) {
       this.queueTeamUnit('enemy', msg.unitType);
+    } else if (msg.action === 'cancel_train' && msg.unitType) {
+      this.cancelTeamUnit('enemy', msg.unitType);
     } else if (msg.action === 'stance' && msg.stance) {
       this.enemyStance = msg.stance;
     }

@@ -867,6 +867,13 @@ html, body {
   gap: 8px;
 }
 
+.unit-order-wrap {
+  position: relative;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+}
+
 .circle-unit-btn {
   position: relative;
   width: 56px;
@@ -881,6 +888,23 @@ html, body {
   align-items: center;
   justify-content: center;
   transition: transform 0.1s, filter 0.1s;
+}
+
+.circle-unit-btn.is-training {
+  background: conic-gradient(from -90deg, #39e75f 0 var(--train-progress), #6f4a12 var(--train-progress) 100%);
+}
+
+.circle-unit-btn.is-training::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff176 0%, #ffd600 58%, #e6a100 100%);
+}
+
+.circle-unit-btn > span {
+  position: relative;
+  z-index: 1;
 }
 
 .circle-unit-btn:hover {
@@ -906,6 +930,48 @@ html, body {
   font-weight: 900;
   color: #1c1002;
   margin-top: 1px;
+}
+
+.cu-timer {
+  margin-top: 1px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(25, 30, 20, 0.8);
+  color: #fffde7;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+
+.circle-unit-btn.is-training .cu-cost {
+  display: none;
+}
+
+.cu-cancel-btn {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  z-index: 3;
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 2px;
+  border: 2px solid #fff4e3;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ff6b5b, #c62828);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font: 900 1.1rem/1 'Trebuchet MS', sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cu-cancel-btn:hover {
+  filter: brightness(1.15);
+  transform: scale(1.08);
 }
 
 .cu-badge {
@@ -1505,12 +1571,36 @@ html, body {
     border-width: 2px;
   }
 
+  .unit-order-wrap {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .circle-unit-btn.is-training::before {
+    inset: 2px;
+  }
+
   .cu-icon {
     font-size: 1rem;
   }
 
   .cu-cost {
     font-size: 0.62rem;
+  }
+
+  .cu-timer {
+    padding: 1px 3px;
+    font-size: 0.52rem;
+  }
+
+  .cu-cancel-btn {
+    top: -3px;
+    left: -3px;
+    width: 17px;
+    height: 17px;
+    border-width: 1.5px;
+    font-size: 0.9rem;
   }
 
   .hud-left-sub {

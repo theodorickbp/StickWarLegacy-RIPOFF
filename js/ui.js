@@ -578,6 +578,8 @@ class GameUI {
     bar.innerHTML = '';
     TRAINABLE_UNITS.forEach(type => {
       const def = UNIT_DEFS[type];
+      const order = document.createElement('div');
+      order.className = 'unit-order-wrap';
       const btn = document.createElement('button');
       btn.className = 'circle-unit-btn';
       btn.id = `train-${type}`;
@@ -585,10 +587,20 @@ class GameUI {
       btn.innerHTML = `
         <span class="cu-icon">${def.icon}</span>
         <span class="cu-cost">${def.cost}</span>
+        <span class="cu-timer hidden" id="qtimer-${type}"></span>
         <span class="cu-badge hidden" id="qbadge-${type}">0</span>
       `;
       btn.onclick = () => this.game.queueUnit(type);
-      bar.appendChild(btn);
+      const cancel = document.createElement('button');
+      cancel.className = 'cu-cancel-btn hidden';
+      cancel.id = `cancel-${type}`;
+      cancel.type = 'button';
+      cancel.textContent = '−';
+      cancel.title = `Batalkan antrean ${def.name}`;
+      cancel.setAttribute('aria-label', `Batalkan antrean ${def.name}`);
+      cancel.onclick = () => this.game.cancelQueuedUnit(type);
+      order.append(btn, cancel);
+      bar.appendChild(order);
     });
   }
 
@@ -658,6 +670,26 @@ class GameUI {
       const qEl = document.getElementById(`qbadge-${type}`);
       qEl.textContent = qCount;
       qEl.classList.toggle('hidden', qCount === 0);
+
+      const queuedIndex = myQueue.findIndex(order => order.type === type);
+      const activeOrder = queuedIndex === 0 ? myQueue[0] : null;
+      const spawnEta = queuedIndex === -1
+        ? null
+        : queuedIndex === 0
+          ? myQueue[0].remaining
+          : myQueue.slice(0, queuedIndex).reduce((eta, order, index) => (
+            eta + (index === 0 ? order.remaining : order.total)
+          ), 0) + myQueue[queuedIndex].total;
+      const timer = document.getElementById(`qtimer-${type}`);
+      const cancel = document.getElementById(`cancel-${type}`);
+      btn.classList.toggle('is-training', Boolean(activeOrder));
+      btn.style.setProperty(
+        '--train-progress',
+        activeOrder ? `${Math.max(0, Math.min(100, (1 - activeOrder.remaining / activeOrder.total) * 100))}%` : '0%'
+      );
+      timer.textContent = spawnEta === null ? '' : `${Math.ceil(spawnEta)}s`;
+      timer.classList.toggle('hidden', spawnEta === null);
+      cancel.classList.toggle('hidden', qCount === 0);
     });
 
     Object.values(SPELL_DEFS).forEach(sp => {
