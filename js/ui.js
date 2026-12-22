@@ -546,7 +546,10 @@ class GameUI {
     const curLvl = CAMPAIGN_LEVELS.find(l => l.id === this.selectedCampaignId) || CAMPAIGN_LEVELS[0];
     const isDone = d.completedLevels.includes(curLvl.id);
     document.getElementById('map-stage-name').textContent = `Stage ${curLvl.id}/10: ${curLvl.name} — ${curLvl.enemyLabel || curLvl.nation} ${isDone ? '✅' : ''}`;
-    document.getElementById('map-stage-desc').textContent = `${curLvl.desc} • Hadiah: +${curLvl.rewardGems} Gems, +${curLvl.rewardPoints} Poin Upgrade`;
+    const campaignComplete = CAMPAIGN_LEVELS.every(level => d.completedLevels.includes(level.id));
+    const pointRewardActive = !isDone || campaignComplete;
+    document.getElementById('map-stage-desc').textContent =
+      `${curLvl.desc} • Hadiah: +${curLvl.rewardGems} Gems, ${pointRewardActive ? `+${curLvl.rewardPoints} Poin Upgrade` : 'Poin Upgrade sudah didapat'}`;
   }
 
   renderTournament() {

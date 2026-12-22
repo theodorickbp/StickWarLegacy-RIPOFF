@@ -57,6 +57,11 @@ const SaveSystem = {
     } catch (e) {}
   },
 
+  isCampaignComplete() {
+    if (!Array.isArray(this.data.completedLevels) || typeof CAMPAIGN_LEVELS === 'undefined') return false;
+    return CAMPAIGN_LEVELS.every(level => this.data.completedLevels.includes(level.id));
+  },
+
   reset() {
     this.data = JSON.parse(JSON.stringify(DEFAULT_SAVE));
     this.save();

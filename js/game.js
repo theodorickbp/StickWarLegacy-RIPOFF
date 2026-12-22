@@ -841,8 +841,9 @@ class StickWarGame {
       if (this.mode === 'campaign' && this.levelConfig) {
         const firstClear = !SaveSystem.data.completedLevels.includes(this.levelConfig.id);
         rewardGems = firstClear ? this.levelConfig.rewardGems : Math.round(this.levelConfig.rewardGems * 0.45);
-        rewardPoints = firstClear ? this.levelConfig.rewardPoints : 0;
         if (firstClear) SaveSystem.data.completedLevels.push(this.levelConfig.id);
+        const campaignComplete = SaveSystem.isCampaignComplete();
+        rewardPoints = firstClear || campaignComplete ? this.levelConfig.rewardPoints : 0;
         if (this.levelConfig.id >= SaveSystem.data.unlockedLevel && this.levelConfig.id < CAMPAIGN_LEVELS.length) {
           SaveSystem.data.unlockedLevel = this.levelConfig.id + 1;
         }
