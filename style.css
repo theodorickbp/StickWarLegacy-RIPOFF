@@ -991,17 +991,6 @@ html, body {
 }
 .cs-cd:empty { display: none; }
 
-.phase-pill {
-  background: rgba(18, 13, 10, 0.78);
-  border: 1.5px solid rgba(255, 213, 79, 0.55);
-  color: #ffe082;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  pointer-events: none;
-}
-
 /* Top-Right Curved Wooden Command Wheel */
 .hud-top-right-wrap {
   position: absolute;
@@ -1554,17 +1543,6 @@ html, body {
 
   .cs-icon {
     font-size: 0.85rem;
-  }
-
-  .phase-pill {
-    position: absolute;
-    top: 46px;
-    left: 0;
-    width: max-content;
-    max-width: calc(100vw - 140px);
-    padding: 4px 8px;
-    font-size: 0.68rem;
-    white-space: nowrap;
   }
 
   .hud-res-wood {

@@ -644,15 +644,6 @@ class GameUI {
     document.getElementById('hud-gold').textContent = Math.floor(game.getMyGold());
     document.getElementById('hud-pop').textContent = `${game.getPlayerPop()}/${MAX_POP}`;
 
-    const badge = document.getElementById('hud-phase-badge');
-    if (game.mode === 'lan') {
-      badge.textContent = game.lanRole === 'host' ? '🌐 LAN: ORDER (P1)' : '🌐 LAN: CHAOS (P2)';
-    } else if (game.mode === 'endless') {
-      badge.textContent = `🧟 Day-Z • Malam ${game.ai.endlessNight} • Kill ${game.stats.kills}`;
-    } else {
-      badge.textContent = game.ai ? game.ai.phaseLabel : 'Pertempuran';
-    }
-
     const myGold = game.getMyGold();
     const myPop = game.getPlayerPop();
     const myQueue = game.getMyQueue();
